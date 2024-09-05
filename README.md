@@ -62,16 +62,40 @@ Open the `server` and `client` in separate VSCode workspaces or open the combine
 
 ### Purpose
 
-2-5 sentences describing what the system does
+Visit Gothenburg is a tourist guide platform designed for tourists who plan to or have visited Gothenburg. It allows users to discover local attractions, read and leave reviews with star ratings, and engage with other users by commenting on reviews. Only logged-in users can access the full functionality of the site, including writing reviews and comments. The system aims to enhance the tourist experience by providing detailed information and user-generated content about Gothenburg's landmarks, museums, restaurants, and other attractions.
 
-### Pages
 
-* Home: 1-3 sentences describing what the page displays and what a user can do
-* Shopping cart: ...
+## Pages
+
+
+### Home 
+The Home page works as an intro page to the VG site, featuring some of the most popular attractions in Gothenburg. Users can navigate to other sections of the site, such as logging in, registering, or browsing all attractions. 
+
+### Login
+The Login page provides fields for users to enter their credentials (username and password) to access their accounts. A link to the registration page is provided for new users who need to create an account.
+
+### Registration
+The Registration page allows new users to create an account by entering a unique username, email, and password. Once registered, users can log in to access the full features of the site.
+
+### Attraction Listing
+The Attraction Listing page displays a list of all attractions in Gothenburg, along with their average star ratings. Users can browse through attractions, filter them by type or rating, and click on individual attractions to view more details.
+
+### Attraction Detail
+The Attraction Detail page shows detailed information about a selected attraction, including a description, type (e.g., landmark, museum), and the average star rating. Users can read reviews, submit their own reviews, and comment on existing reviews if they are logged in.
+
+### User Profile
+The User Profile page allows logged-in users to view and manage their account details, including editing their profile information and viewing a list of reviews they have written. Users can also log out from this page.
+
+### Review Submission/Edit
+The Review Submission/Edit page provides a form for users to write a new review or edit an existing one for a specific attraction. The form includes fields for a textual description and a star rating. Users can submit or cancel their review.
+
+### Comment Submission/Edit
+The Comment Submission/Edit page allows users to write or edit comments on a review. This page pops up only when the user is interacting with a specific review. Users can submit or cancel their comments.
+
 
 ### Entity-Relationship (ER) Diagram
 
-![ER Diagram](./images/er_diagram.png)
+![ER Diagram](./images/er_diagram.png) 
 
 ## Teaser (MS3)
 
