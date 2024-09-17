@@ -6,22 +6,21 @@ const Attraction = require('../models/attraction');
 const Comment = require('../models/comment');
 
 
-
-// POST Create Review for a User
-router.post('/api/user/:id/reviews', async (req, res) => {
+// POST Create Review for a users
+router.post('/api/users/:id/reviews', async (req, res) => {
     try {
-        const user = await User.findById(req.params.id);
-        if (!user) {
-            return res.status(404).send({ message: "User not found" });
+        const users = await users.findById(req.params.id);
+        if (!users) {
+            return res.status(404).send({ message: "users not found" });
         }
         
         const review = new Review({
             ...req.body,
-            userId: user.id  // note: it's 'userId' to match the review schema
+            usersId: users.id  // note: it's 'usersId' to match the review schema
         });
         await review.save();
-        user.reviews.push(review.id);
-        await user.save();
+        users.reviews.push(review.id);
+        await users.save();
         
         res.status(201).send(review);
     } catch (error) {
@@ -29,8 +28,8 @@ router.post('/api/user/:id/reviews', async (req, res) => {
     }
 });
 
-//GET All Reviews of a User
-router.get('/api/user/:id/reviews', async (req, res) => {
+//GET All Reviews of a users
+router.get('/api/users/:id/reviews', async (req, res) => {
     try {
         const reviews = await Review.find({ uID: req.params.id }).select('stars text _id');
         res.status(200).send(reviews);
@@ -39,8 +38,8 @@ router.get('/api/user/:id/reviews', async (req, res) => {
     }
 });
 
-//GET a Specific Review of a User
-router.get('/api/user/:uID/reviews/:rId', async (req, res) => {
+//GET a Specific Review of a users
+router.get('/api/users/:uID/reviews/:rId', async (req, res) => {
     try {
         const review = await Review.findById(req.params.rId).populate('uID'); 
 
@@ -48,7 +47,7 @@ router.get('/api/user/:uID/reviews/:rId', async (req, res) => {
             return res.status(404).send({ message: "Review not found" });
         }
         if (review.uID._id.toString() !== req.params.uID) { 
-            return res.status(404).send({ message: "Review not found for user" });
+            return res.status(404).send({ message: "Review not found for users" });
         }
         // Respond with the review data
         res.status(200).send(review);
@@ -57,8 +56,8 @@ router.get('/api/user/:uID/reviews/:rId', async (req, res) => {
     }
 });
 
-//DELETE a Specific Review of a User
-router.delete('/api/user/:uId/reviews/:rId', async (req, res) => {
+//DELETE a Specific Review of a users
+router.delete('/api/users/:uId/reviews/:rId', async (req, res) => {
     try {
         const review = await Review.findOneAndDelete({ 
             _id: req.params.rId, 
