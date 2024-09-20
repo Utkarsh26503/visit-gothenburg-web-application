@@ -1,92 +1,82 @@
-const Comment = require('../models/comment');
+const express = require('express');
+const router = express.Router();
 const Review = require('../models/review');
 const User = require('../models/user');
+const Comment = require('../models/comment');
 
+// POST Create Comment on a Review
+router.post('/api/reviews/:reviewId/comments', async (req, res) => {
+    try {
+        const review = await Review.findById(req.params.reviewId);
+        if (!review) {
+            return res.status(404).send({ message: "Review not found" });
+        }
 
-// Create comment
-exports.createComment = async (req, res, next) => {
-    try {
-      const { reply, author, review } = req.body;
-      
-      // Ensure the author and review exist
-      const user = await User.findById(author);
-      const reviewExists = await Review.findById(review);
-      
-      if (!user || !reviewExists) {
-        return res.status(404).json({ message: "User or Review not found" });
-      }
-      
-      // Create a new comment
-      const comment = new Comment({
-        reply,
-        author,
-        review,
-      });
-      
-      await comment.save();
-      res.status(201).json(comment);
-    } catch (err) {
-      next(err);
-    }
-};
+        const user = await User.findById(req.body.author);
+        if (!user) {
+            return res.status(404).send({ message: "User not found" });
+        }
 
-// Get all comments
-exports.getAllComments = async (req, res, next) => {
-    try {
-      const comments = await Comment.find().populate('author review');
-      res.json(comments);
-    } catch (err) {
-      next(err);
-    }
-};
-  
-// Get a specific comment by ID
-exports.getCommentById = async (req, res, next) => {
-    try {
-      const comment = await Comment.findById(req.params.id).populate('author review');
-      if (!comment) {
-        return res.status(404).json({ message: "Comment not found" });
-      }
-      res.json(comment);
-    } catch (err) {
-      next(err);
-    }
-};
+        const comment = new Comment({
+            reply: req.body.reply,
+            author: user._id,
+            review: review._id
+        });
 
-// Update comment (PUT)
-exports.updateComment = async (req, res, next) => {
-    try {
-      const { reply } = req.body;
-      const comment = await Comment.findById(req.params.id);
-      
-      if (!comment) {
-        return res.status(404).json({ message: "Comment not found" });
-      }
-      
-      // Update the comment's reply
-      comment.reply = reply || comment.reply;
-      await comment.save();
-      
-      res.json(comment);
-    } catch (err) {
-      next(err);
-    }
-};
+        await comment.save();
 
-// Delete comment by ID
-exports.deleteComment = async (req, res, next) => {
-    try {
-      const comment = await Comment.findByIdAndDelete(req.params.id);
-      
-      if (!comment) {
-        return res.status(404).json({ message: "Comment not found" });
-      }
-      
-      res.json({ message: "Comment deleted successfully" });
-    } catch (err) {
-      next(err);
+        review.comments.push(comment._id);  // Link comment to review
+        await review.save();
+
+        res.status(201).send(comment);
+    } catch (error) {
+        res.status(500).send({ message: "Error creating comment", error: error.message });
     }
-  };
+});
+
+// GET All Comments for a Review
+router.get('/api/reviews/:reviewId/comments', async (req, res) => {
+    try {
+        const review = await Review.findById(req.params.reviewId).populate({
+            path: 'comments',
+            populate: { path: 'author', select: 'username' }
+        });
+
+        if (!review) {
+            return res.status(404).send({ message: "Review not found" });
+        }
+
+        res.status(200).send(review.comments);
+    } catch (error) {
+        res.status(500).send({ message: "Error retrieving comments", error: error.message });
+    }
+});
+
+// DELETE a Specific Comment
+router.delete('/api/reviews/:reviewId/comments/:commentId', async (req, res) => {
+    try {
+        const comment = await Comment.findOneAndDelete({
+            _id: req.params.commentId,
+            review: req.params.reviewId
+        });
+
+        if (!comment) {
+            return res.status(404).send({ message: "Comment not found" });
+        }
+
+        // Remove the comment from the review's comments array
+        await Review.findByIdAndUpdate(req.params.reviewId, {
+            $pull: { comments: req.params.commentId }
+        });
+
+        res.status(200).send({ message: "Comment deleted successfully" });
+    } catch (error) {
+        res.status(500).send({ message: "Error deleting comment", error: error.message });
+    }
+});
+
+module.exports = router;
+
   
   
   
