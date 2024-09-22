@@ -52,6 +52,34 @@ router.get('/api/reviews/:reviewId/comments', async (req, res) => {
     }
 });
 
+// PATCH Update a Specific Comment
+router.patch('/api/reviews/:reviewId/comments/:commentId', async (req, res) => {
+  try {
+      // Find the comment by reviewId and commentId
+      const comment = await Comment.findOne({
+          _id: req.params.commentId,
+          review: req.params.reviewId
+      });
+
+      if (!comment) {
+          return res.status(404).send({ message: "Comment not found" });
+      }
+
+      // Update the comment with new content from request body
+      if (req.body.reply) {
+          comment.reply = req.body.reply;
+      }
+
+      // Save the updated comment
+      await comment.save();
+
+      res.status(200).send({ message: "Comment updated successfully", comment });
+  } catch (error) {
+      res.status(500).send({ message: "Error updating comment", error: error.message });
+  }
+});
+
+
 // DELETE a Specific Comment
 router.delete('/api/reviews/:reviewId/comments/:commentId', async (req, res) => {
     try {
