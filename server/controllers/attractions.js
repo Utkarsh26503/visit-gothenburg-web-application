@@ -56,5 +56,14 @@ router.delete('/api/attractions/:attractionID', async(req,res)=>{
     }
 });
 
+//delete all attractions
+router.delete('/api/attractions' , async(req,res)=>{
+    try {
+        const result = await Attraction.deleteMany({})
+        res.status(200).send({message: "All attractions deleted"})
+    } catch(error) {
+        res.status(500).send({ message: "Error deleting attractions", error: error.message});    
+    }
+});
 
 module.exports = router;
