@@ -17,6 +17,7 @@ router.post('/api/users', async(req,res) => {
                 const user = new User(req.body);
 
                 await user.save();
+                res.status(200).send({message: "User created"});
             }
             else {
                 return res.status(400).send({ message:'Username already in use'});

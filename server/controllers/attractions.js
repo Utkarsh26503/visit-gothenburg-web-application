@@ -25,7 +25,7 @@ router.get('/api/attractions/:attractionID', async(req,res) =>{
     try {
         const attraction = await Attraction.findById(req.params.attractionID);
 
-        if (!user){
+        if (!attraction){
             return res.status(404).send({ message: "Attraction not found"});
          }
          res.status(200).send(attraction); 
