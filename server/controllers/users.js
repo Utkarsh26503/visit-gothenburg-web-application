@@ -49,21 +49,21 @@ router.get('/api/users', async(req,res) =>{
     }
 })
 
-//Update username
+//patch password
 router.patch('/api/users/:username', async(req,res) => {
     try{
-        const otherUsers = await User.findById(req.params.username);
+        const user = await User.findOneAndUpdate({username:req.params.username},{password:req.body.password});
         
-        if(!otherUsers){
-            const user = await User.findOneAndUpdate({username:req.params.username}, {username:req.body.username});
-            res.status(200).send(user);
-        } else {
+        if(!user){
             return res.status(404).send({ message: "User not found"});
-        }
+        } 
+        res.status(200).send(user);
+
     }catch(error){
-        res.status(500).send({ message: "Error updating username", error: error.message});    
+        res.status(500).send({ message: "Error updating password", error: error.message});    
     }
 });
+
 
 //Delete user
 router.delete('/api/users/:username', async(req,res) =>{
