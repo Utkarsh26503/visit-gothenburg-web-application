@@ -6,6 +6,12 @@ const User = require('../models/user');
 // POST Create a user
 router.post('/api/users', async(req,res) => {
     try {
+        const admins = await User.find({isAdmin:true});
+        if(!admins){
+            var admin= new User({username: "Admin", email: "visitGothernburg@gmail.com", password:"DefaultAdmin123"});
+            await admin.save();
+            res.status(200).send(admin);
+        } else{
             const users = await User.findById(req.params.username);
             if (!users) {
                 const user = new User(req.body);
@@ -15,6 +21,7 @@ router.post('/api/users', async(req,res) => {
             else {
                 return res.status(400).send({ message:'Username already in use'});
             }
+        }
         } catch(error){
         res.status(500).send({ message: "Error creating user", error: error.message});
     }
