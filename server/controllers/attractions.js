@@ -66,4 +66,26 @@ router.delete('/api/attractions' , async(req,res)=>{
     }
 });
 
+// PUT for updating attraction
+router.put('/api/attractions/:attractionID', async (req, res) => {
+    try {
+        const attractionID = req.params.attractionID;
+
+        // Find the attraction by ID and update it with the new data
+        const updatedAttraction = await Attraction.findByIdAndUpdate(
+            attractionID,
+            req.body, // This will update all fields
+            { new: true, runValidators: true } // Returns the updated document and ensures validation is run
+        );
+
+        if (!updatedAttraction) {
+            return res.status(404).send({ message: 'Attraction not found' });
+        }
+
+        res.status(200).send(updatedAttraction);
+    } catch (error) {
+        res.status(500).send({ message: 'Error updating attraction', error: error.message });
+    }
+});
+
 module.exports = router;
