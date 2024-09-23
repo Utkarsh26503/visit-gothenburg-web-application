@@ -78,4 +78,14 @@ router.delete('/api/users/:username', async(req,res) =>{
     }
 });
 
+//delete all users
+router.delete('/api/users', async(req,res)=>{
+    try {
+        const user = await User.deleteMany({})
+        res.status(200).send({message: "All users deleted"})
+    } catch(error) {
+        res.status(500).send({ message: "Error deleting users", error: error.message});    
+    }
+});
+
 module.exports = router;
