@@ -73,4 +73,26 @@ router.delete('/api/users/:authorID/reviews/:rId', async (req, res) => {
     }
 });
 
+
+router.put('/api/reviews/:rID', async (req, res) => {
+    try {
+        const rID = req.params.rID;
+
+        // Find the review by ID and update it with the new data
+        const updatedReview = await Review.findByIdAndUpdate(
+            rID,
+            req.body, // This will update all fields
+            { new: true, runValidators: true } // Returns the updated document and ensures validation is run
+        );
+
+        if (!updatedReview) {
+            return res.status(404).send({ message: 'Review not found' });
+        }
+
+        res.status(200).send(updatedReview);
+    } catch (error) {
+        res.status(500).send({ message: 'Error updating Review', error: error.message });
+    }
+});
+
 module.exports = router;
