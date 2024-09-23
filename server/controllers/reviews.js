@@ -78,7 +78,7 @@ router.put('/api/reviews/:rID', async (req, res) => {
     try {
         const rID = req.params.rID;
 
-        // Find the attraction by ID and update it with the new data
+        // Find the review by ID and update it with the new data
         const updatedReview = await Review.findByIdAndUpdate(
             rID,
             req.body, // This will update all fields
