@@ -5,17 +5,18 @@ const Attraction = require('../models/attraction');
 // POST attraction
 router.post('/api/attractions', async(req,res) => {
     try {
-            const attractions = await Attraction.find({attractionName:req.body.attractionName, location: req.body.location});
+            const attractions = await Attraction.findById(req.params.attractionID);
             if (!attractions) {
                 const attraction = new Attraction(req.body);
 
                 await attraction.save();
+                res.status(200).send({message: 'Attraction created'});
             }
             else {
                 return res.status(400).send({ message:'This attraction already exists'});
             }
         } catch(error){
-        res.status(500).send({ message: "Error creating user", error: error.message});
+        res.status(500).send({ message: "Error creating attraction", error: error.message});
     }
 });
 
