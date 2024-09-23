@@ -2,6 +2,23 @@ const express = require('express');
 const router = express.Router();
 const Attraction = require('../models/attraction');
 
+// POST attraction
+router.post('/api/attractions', async(req,res) => {
+    try {
+            const attractions = await Attraction.find({attractionName:req.body.attractionName, location: req.body.location});
+            if (!attractions) {
+                const attraction = new Attraction(req.body);
+
+                await attraction.save();
+            }
+            else {
+                return res.status(400).send({ message:'This attraction already exists'});
+            }
+        } catch(error){
+        res.status(500).send({ message: "Error creating user", error: error.message});
+    }
+});
+
 //get attraction
 router.get('/api/attractions/:attractionID', async(req,res) =>{
     try {
@@ -25,3 +42,19 @@ router.get('/api/attractions', async (req, res) => {
         res.status(500).send({ message: "Error retrieving attractions", error: error.message });
     }
 });
+
+//delete attraction
+router.delete('/api/attractions/:attractionID', async(req,res)=>{
+    try{
+        const del= await Attraction.findOneAndDelete({attractionName: req.body.attractionName,location:req.body.location});
+            if (!del) {
+                return res.status(400).send({ message:"Attraction couldn't be found"});
+            }
+            res.status(200).send({message: "Attraction successfully deleted"})
+    } catch (error) {
+        res.status(500).send({ message: "Error deleting attraction", error: error.message });
+    }
+});
+
+
+module.exports = router;

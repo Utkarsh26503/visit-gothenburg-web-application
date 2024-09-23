@@ -8,12 +8,12 @@ router.post('/api/users', async(req,res) => {
     try {
             const users = await User.findById(req.params.username);
             if (!users) {
-                return res.status(400).send({ message:'Username already in use'});
-            }
-            else {
                 const user = new User(req.body);
 
                 await user.save();
+            }
+            else {
+                return res.status(400).send({ message:'Username already in use'});
             }
         } catch(error){
         res.status(500).send({ message: "Error creating user", error: error.message});
@@ -35,15 +35,30 @@ router.get('/api/users/:username', async(req,res) => {
     }
 });
 
-//Update username
-router.put('/api/users/:username', async(req,res) => {
+//Get all users
+router.get('/api/users', async(req,res) =>{
     try{
-        const user = await User.findByIdAndUpdate(req.params.username, req.body);
+        const users = await User.find();
 
-        if(!user){
-            return res.status(404).send({ message: "User not found"});
-        } else {
+        if(!users){
+            return res.status(404).send({message: "No users found"})
+        }
+        res.status(200).send(users);
+    }catch(error){
+        res.status(500).send({ message: "Error finding user", error: error.message});    
+    }
+})
+
+//Update username
+router.patch('/api/users/:username', async(req,res) => {
+    try{
+        const otherUsers = await User.findById(req.params.username);
+        
+        if(!otherUsers){
+            const user = await User.findOneAndUpdate({username:req.params.username}, {username:req.body.username});
             res.status(200).send(user);
+        } else {
+            return res.status(404).send({ message: "User not found"});
         }
     }catch(error){
         res.status(500).send({ message: "Error updating username", error: error.message});    
@@ -57,8 +72,10 @@ router.delete('/api/users/:username', async(req,res) =>{
         if(!user){
             return res.status(404).send({ message: "User not found"});
         }
-        res.status(200).send(user);
+        res.status(200).send({ message:"user successfully deleted"});
     } catch(error) {
-        res.status(500).send({ message: "Error updating username", error: error.message});    
+        res.status(500).send({ message: "Error deleting user", error: error.message});    
     }
 });
+
+module.exports = router;
