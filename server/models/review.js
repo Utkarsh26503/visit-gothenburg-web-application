@@ -8,7 +8,7 @@ var reviewSchema = new Schema({
     stars: { type: Number, min: 1, max: 5, required: true},
     author: {type: mongoose.Schema.Types.ObjectId, ref: 'user' , required: true},
     attractions: {type: mongoose.Schema.Types.ObjectId, ref: 'attraction' , required: true},
-    comments: [{type: mongoose.Schema.Types.ObjectId, ref: 'comment'}]
+    //comments: [{type: mongoose.Schema.Types.ObjectId, ref: 'comment'}]
 });
 
 module.exports = mongoose.model('review', reviewSchema);
