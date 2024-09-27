@@ -10,7 +10,7 @@ router.post('/api/attractions', async(req,res) => {
                 const attraction = new Attraction(req.body);
 
                 await attraction.save();
-                res.status(200).send({message: 'Attraction created'});
+                res.status(200).send({message: 'attraction created'});
             }
             else {
                 return res.status(400).send({ message:'This attraction already exists'});
@@ -47,7 +47,7 @@ router.get('/api/attractions', async (req, res) => {
 //delete attraction
 router.delete('/api/attractions/:attractionID', async(req,res)=>{
     try{
-        const del= await Attraction.findOneAndDelete({attractionName: req.body.attractionName,location:req.body.location});
+        const del= await Attraction.findByIdAndDelete(req.params.attractionID);
             if (!del) {
                 return res.status(400).send({ message:"Attraction couldn't be found"});
             }

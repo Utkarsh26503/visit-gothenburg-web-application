@@ -6,18 +6,18 @@ const User = require('../models/user');
 // POST Create a user
 router.post('/api/users', async(req,res) => {
     try {
-        const admins = await User.find({isAdmin:true});
+        const admins = await User.find({"isAdmin":true});
         if(!admins){
             var admin= new User({username: "Admin", email: "visitGothernburg@gmail.com", password:"DefaultAdmin123"});
             await admin.save();
-            res.status(200).send(admin);
+            return res.status(200).send({message: "default admin created"});
         } else{
             const users = await User.findById(req.params.username);
             if (!users) {
                 const user = new User(req.body);
 
                 await user.save();
-                res.status(200).send({message: "User created"});
+                res.status(200).send({message: 'user created'});
             }
             else {
                 return res.status(400).send({ message:'Username already in use'});
@@ -29,9 +29,9 @@ router.post('/api/users', async(req,res) => {
 });
 
 //GET user 
-router.get('/api/users/:username', async(req,res) => {
+router.get('/api/users/:userId', async(req,res) => {
     try {
-        const user = await User.findById(req.params.username);
+        const user = await User.findById(req.params.userId);
 
         if (!user){
            return res.status(404).send({ message: "User not found"});
@@ -58,9 +58,9 @@ router.get('/api/users', async(req,res) =>{
 })
 
 //patch password
-router.patch('/api/users/:username', async(req,res) => {
+router.patch('/api/users/:userId', async(req,res) => {
     try{
-        const user = await User.findOneAndUpdate({username:req.params.username},{password:req.body.password});
+        const user = await User.findByIdAndUpdate(req.params.userId,{password: req.body.password});
         
         if(!user){
             return res.status(404).send({ message: "User not found"});
@@ -74,9 +74,9 @@ router.patch('/api/users/:username', async(req,res) => {
 
 
 //Delete user
-router.delete('/api/users/:username', async(req,res) =>{
+router.delete('/api/users/:userId', async(req,res) =>{
     try {
-        const user = await User.findByIdAndDelete(req.params.username);
+        const user = await User.findByIdAndDelete(req.params.userId);
         if(!user){
             return res.status(404).send({ message: "User not found"});
         }

@@ -19,9 +19,12 @@ router.post('/api/users/:authorID/reviews', async (req, res) => {
         });
 
         await review.save();
+
+        if( !users.reviews || !Array.isArray(users.reviews)){
+            users.reviews = [];
+        }
         users.reviews.push(review.id);
         await users.save();
-        
         res.status(201).send(review);
     } catch (error) {
         res.status(500).send({ message: "Error creating review", error: error.message });
