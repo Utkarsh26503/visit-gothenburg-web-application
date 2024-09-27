@@ -57,7 +57,7 @@ router.get('/api/users', async(req,res) =>{
     }
 })
 
-//patch password
+//Patch for password
 router.patch('/api/users/:userId', async(req,res) => {
     try{
         const user = await User.findByIdAndUpdate(req.params.userId,{password: req.body.password});

@@ -67,6 +67,21 @@ router.delete('/api/attractions' , async(req,res)=>{
     }
 });
 
+//patch description
+router.patch('/api/attractions/:attractionId', async(req,res) => {
+    try{
+        const attraction = await Attractions.findByIdAndUpdate(req.params.Attractions,{description: req.body.description});
+        
+        if(!attraction){
+            return res.status(404).send({ message: "Attraction not found"});
+        } 
+        res.status(200).send(attraction);
+
+    }catch(error){
+        res.status(500).send({ message: "Error updating description", error: error.message});    
+    }
+});
+
 // PUT for updating attraction
 router.put('/api/attractions/:attractionID', async (req, res) => {
     try {
