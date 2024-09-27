@@ -5,7 +5,7 @@
       <p class="fs-4">Welcome to your DIT342 Frontend Vue.js App</p>
       <b-button class="btn_message" variant="primary" v-on:click="getMessage()" >Get Message from Server</b-button>
       <p class="col-xl-9">Message from the server:<br/>
-      {{ message }}</p>
+      {{ message }} </p>
     </b-container>
   </div>
 </template>
@@ -18,7 +18,8 @@ export default {
   name: 'home',
   data() {
     return {
-      message: 'none'
+      message: 'none',
+      attractions: []
     }
   },
   methods: {
@@ -29,6 +30,14 @@ export default {
         })
         .catch(error => {
           this.message = error
+        })
+    },
+    getAttractions() {
+      Api.get('/api/attractions')
+        .then(response => {
+          this.attractions = response
+        }).catch(err => {
+          console.error(err)
         })
     }
   }
