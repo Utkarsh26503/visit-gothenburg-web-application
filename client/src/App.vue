@@ -1,5 +1,6 @@
 <template>
   <div id="app">
+    <GlobalHeader/>
     <div id="nav">
       <router-link to="/">Home</router-link>
       <router-link to="/attractions">Attractions</router-link>
@@ -10,6 +11,21 @@
   </div>
 </template>
 
+<script>
+import GlobalHeader from './views/fixedHeader.vue'
+
+export default {
+  data() {
+    return {
+
+    }
+  },
+  components: {
+    GlobalHeader
+  },
+  mounted() {}
+}
+</script>
 <style>
 #app {
   font-family: 'Avenir', Helvetica, Arial, sans-serif;
