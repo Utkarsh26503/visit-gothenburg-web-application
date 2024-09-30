@@ -13,11 +13,11 @@
 <style>
 
 .navbar-brand > img {
-   width: 160px;
+   width: 8vw;
 }
 
 .vgHeader {
-   max-height: 2%;
+   height: 12vh;
    background-color: #F6F1E3;
    box-shadow: 0px 0px 5px black;
 }

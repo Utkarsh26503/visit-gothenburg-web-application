@@ -1,11 +1,10 @@
 <template>
-  <div>
+  <div class="homeBody">
     <b-container fluid>
-      <h1 class="display-5 fw-bold">DIT342 Frontend test 1011</h1>
-      <p class="fs-4">Welcome to your DIT342 Frontend Vue.js App</p>
-      <b-button class="btn_message" variant="primary" v-on:click="getMessage()" >Get Message from Server</b-button>
-      <p class="col-xl-9">Message from the server:<br/>
-      {{ message }} </p>
+      <div>
+        <div class="homeText">Visit Gothenburg</div>
+        <button class="discoverButton">Discover The City</button>
+      </div>
     </b-container>
   </div>
 </template>
@@ -48,4 +47,44 @@ export default {
 .btn_message {
   margin-bottom: 1em;
 }
+
+.homeBody {
+  background-image:url("@/assets/Gothenburg.png");
+  width: 100vw;
+  height: 88vh;
+  background-repeat: no-repeat;
+  background-size:100% 100%;
+  display: flex;
+  padding: auto;
+  padding-top: 28vh;
+}
+
+.homeText{
+  font-size:4em;
+  font-family:Verdana, Geneva, Tahoma, sans-serif ;
+  font-weight: bold;
+  color:white;
+  text-shadow: -1.2px -1.2px black, 1.2px 1.2px black;;
+  position: relative;
+  align-self: center;
+}
+
+.discoverButton{
+  font-size:1.2em;
+  font-family:Verdana, Geneva, Tahoma, sans-serif ;
+  font-weight: bold;
+  color:white;
+  background-color:#0060A2;
+  border:none;
+  border-radius: 30px;
+  margin-top: 2vh;
+  padding: 10px;
+  padding-left:3vw ;
+  padding-right: 3vw ;
+}
+
+.discoverButton:active{
+  background-color:#025286;
+}
+
 </style>
