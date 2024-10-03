@@ -6,41 +6,54 @@ const Attraction = require('../models/attraction');
 const Comment = require('../models/comment');
 
 // POST Create Review for a user
+// POST Create Review for a user
 router.post('/api/users/:authorID/reviews', async (req, res) => {
     try {
-        const users = await User.findById(req.params.authorID);
-        if (!users) {
+        console.log(`Looking for user with ID: ${req.params.authorID}`);
+        
+        const user = await User.findById(req.params.authorID);
+        if (!user) {
+            console.error("User not found");
             return res.status(404).send({ message: "User not found" });
         }
+        console.log("User found:", user);
 
         const review = new Review({
             ...req.body,
-            author: users._id  
+            author: user._id  
         });
-
+        
+        console.log("Saving review:", review);
         await review.save();
+        console.log("Review saved successfully.");
 
         // Add the review to the user's reviews array
-        if( !users.reviews || !Array.isArray(users.reviews)){
-            users.reviews = [];
+        if (!user.reviews || !Array.isArray(user.reviews)) {
+            user.reviews = [];
         }
-        users.reviews.push(review._id);
-        await users.save();
+        user.reviews.push(review._id);
+        await user.save();
+        console.log("User updated with review.");
 
         // Update the attraction to include this review
         const attraction = await Attraction.findById(req.body.attractions); // Fetch attraction
         if (!attraction) {
+            console.error("Attraction not found");
             return res.status(404).send({ message: "Attraction not found" });
         }
-
+        
+        console.log("Attraction found:", attraction);
         attraction.reviews.push(review._id); // Add review to attraction
         await attraction.save();
+        console.log("Attraction updated with review.");
 
         res.status(201).send(review);
     } catch (error) {
+        console.error("Error creating review:", error);
         res.status(500).send({ message: "Error creating review", error: error.message });
     }
 });
+
 
 
 //GET All Reviews of a users
