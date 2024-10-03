@@ -1,7 +1,7 @@
 <template>
   <div class="attractions-page">
     <b-container fluid>
-      <h1 class="display-5 fw-bold">Attractions</h1>
+      <h1 class="attractions-title">Attractions</h1>
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <ul>
@@ -51,6 +51,14 @@ export default {
 
   .attractions-list {
     margin-top: 20px;
+  }
+
+  .attractions-title {
+    padding-top: 10px;
+    font-size: 3em; /* Increase font size */
+    color: #006aa7;
+    text-align: center; /* Center the title */
+    margin-bottom: 20px; /* Space below the title */
   }
 
   ul {
