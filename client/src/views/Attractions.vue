@@ -1,14 +1,11 @@
 <template>
-    <div>
-      <b-container fluid>
-        <h1 class="display-5 fw-bold">Attractions page</h1>
-        <p class="fs-4">Welcome to your DIT342 Frontend Vue.js App</p>
-        <b-button class="btn_message" variant="primary" v-on:click="getAttractions()" >Get Attractions</b-button>
-        <p class="col-xl-9">Attractions:<br/>
-        {{ attractions }} </p>
-      </b-container>
-    </div>
-  </template>
+  <div class="attractions-page">
+    <b-container fluid>
+      <h1 class="display-5 fw-bold">Attractions</h1>
+      <p class="col-xl-9"> {{ attractions }} </p>
+    </b-container>
+  </div>
+</template>
 
 <script>
 // @ is an alias to /src
@@ -30,12 +27,22 @@ export default {
           console.error(err)
         })
     }
+  },
+  mounted() {
+    this.getAttractions() // Automatically fetch attractions when the component is mounted
   }
 }
 </script>
 
-  <style>
-  .btn_message {
-    margin-bottom: 1em;
+<style>
+  .attractions-page {
+    background-color: #f6f1e3;
+    min-height: 100vh; /* Ensure full page coverage */
   }
-  </style>
+
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%; /* Ensure the body and html take up full height */
+  }
+</style>
