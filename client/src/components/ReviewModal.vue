@@ -76,8 +76,7 @@ export default {
 
         if (!userIdToUse) {
           console.error('No user ID available.')
-          // eslint-disable-next-line semi
-          return;
+          return
         }
 
         const requestData = {
