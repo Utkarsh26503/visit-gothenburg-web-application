@@ -6,7 +6,6 @@ const Attraction = require('../models/attraction');
 const Comment = require('../models/comment');
 
 // POST Create Review for a user
-// POST Create Review for a user
 router.post('/api/users/:authorID/reviews', async (req, res) => {
     try {
         console.log(`Looking for user with ID: ${req.params.authorID}`);
@@ -81,6 +80,15 @@ router.get('/api/users/:authorID/reviews/:rId', async (req, res) => {
         res.status(200).send(review);
     } catch (error) {
         res.status(500).send({ message: "Error retrieving review", error: error.message });
+    }
+});
+
+router.get('/api/attractions/:attractionsID/reviews', async (req, res) => {
+    try {
+        const reviews = await Review.find({ attractions: req.params.attractionsID }).populate('text', 'stars').select('stars text _id');
+        res.status(200).send(reviews);
+    } catch (error) {
+        res.status(500).send({ message: "Error retrieving reviews", error: error.message });
     }
 });
 

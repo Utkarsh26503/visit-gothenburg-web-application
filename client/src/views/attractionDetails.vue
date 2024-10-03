@@ -6,38 +6,93 @@
     <div class="text-container">
       <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
       <p class="location">{{ attraction.location }}</p>
-      <p class="rating">☆ {{ attraction.avgRating }}</p>
+      <p class="rating">☆ {{ avgRating }}</p>
       <p class="description">{{ attraction.description }}</p>
-      <button class="write-review-button">WRITE REVIEW</button>
+      <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
     </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <h2>Reviews:</h2>
+      <div v-if="reviews.length">
+        <div v-for="(review, index) in reviews" :key="index" class="review-item">
+          <p class="review-stars">Rating: {{ review.stars }} ★</p>
+          <p class="review-text">{{ review.text }}</p>
+        </div>
+      </div>
+      <div v-else>
+        <p>No reviews yet.</p>
+      </div>
+    </div>
+
+    <!-- Review Modal -->
+    <ReviewModal
+      v-if="isReviewModalVisible"
+      :isVisible="isReviewModalVisible"
+      :attractionName="attraction.attractionName"
+      :attractionId="attraction._id"
+      @close-modal="closeReviewModal"
+      @submit-review="handleReviewSubmit"
+    />
   </div>
 </template>
 
 <script>
-// @ is an alias to /src
 import { Api } from '@/Api'
+import ReviewModal from '@/components/ReviewModal.vue'
 
 export default {
   name: 'AttractionDetails',
+  components: {
+    ReviewModal
+  },
   data() {
     return {
-      attraction: {} // initialize as an empty object
+      attraction: {}, // Attraction details
+      reviews: [], // Array to store reviews
+      avgRating: 0, // Store the average rating
+      isReviewModalVisible: false // Modal visibility state
     }
   },
   methods: {
     getAttractionDetails() {
-      const attractionId = this.$route.params.id // get the id from route
+      const attractionId = this.$route.params.id // Get attraction ID from route
       Api.get(`/attractions/${attractionId}`)
         .then(response => {
-          this.attraction = response.data // store the fetched attraction details
+          this.attraction = response.data // Store the fetched attraction details
         })
         .catch(err => {
           console.error(err)
         })
+    },
+    getReviews() {
+      const attractionId = this.$route.params.id
+      console.log('Fetching reviews for attraction:', attractionId) // Add this line to check the attractionId
+      Api.get(`/attractions/${attractionId}/reviews`)
+        .then(response => {
+          this.reviews = response.data // Store reviews
+        })
+        .catch(err => {
+          console.error('Error fetching reviews:', err) // Log the error
+        })
+    },
+
+    showReviewModal() {
+      // Show the review modal
+      this.isReviewModalVisible = true
+    },
+    closeReviewModal() {
+      // Close the modal
+      this.isReviewModalVisible = false
+    },
+    handleReviewSubmit(reviewData) {
+      // After submitting a new review, refresh the reviews and update the average rating
+      this.getReviews()
     }
   },
   mounted() {
-    this.getAttractionDetails() // fetch attraction details when the component is mounted
+    this.getAttractionDetails() // Fetch attraction details when the component is mounted
+    this.getReviews() // Fetch reviews when the component is mounted
   }
 }
 </script>
@@ -96,4 +151,24 @@ export default {
 .write-review-button:hover {
   background-color: #0056b3; /* darker shade on hover */
 }
+
+.reviews-section {
+  margin-top: 30px;
+}
+
+.review-item {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 10px 0;
+}
+
+.review-stars {
+  color: #ffc107;
+  font-weight: bold;
+}
+
+.review-text {
+  margin-top: 5px;
+  color: #333;
+}
+
 </style>

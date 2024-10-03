@@ -23,14 +23,11 @@
 
 <script>
 // Import the ReviewModal component
-import ReviewModal from '@/components/ReviewModal.vue'
+
 import { Api } from '@/Api'
 
 export default {
   name: 'attractions',
-  components: {
-    ReviewModal
-  },
   data() {
     return {
       attractions: [], // List of attractions
@@ -39,9 +36,6 @@ export default {
       selectedAttractionId: '', // Hold the selected attraction ID
       userId: '' // Store the logged-in user's ID
     }
-  },
-  mounted() {
-    // this.getUserId() // Fetch the logged-in user's ID when the component is mounted
   },
   methods: {
     getAttractions() {
