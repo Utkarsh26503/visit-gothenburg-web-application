@@ -39,7 +39,7 @@
 
 <script>
 import { Api } from '@/Api'
-import ReviewModal from '@/components/ReviewModal.vue'
+import ReviewModal from '@/component/ReviewModal.vue'
 
 export default {
   name: 'AttractionDetails',
