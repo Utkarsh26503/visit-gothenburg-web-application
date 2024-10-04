@@ -5,12 +5,16 @@
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <div class="attraction-boxes">
-          <div v-for="attraction in attractions" :key="attraction._id" class="attraction-box">
+          <router-link
+            v-for="attraction in attractions"
+            :key="attraction._id"
+            :to="{ name: 'attraction-details', params: { id: attraction._id } }"
+            class="attraction-box">
             <div class="attraction-content">
               <h2 class="attraction-name">{{ attraction.attractionName }}</h2>
               <p class="attraction-rating">☆ {{ attraction.avgRating }}</p>
             </div>
-          </div>
+          </router-link>
         </div>
       </div>
     </b-container>
@@ -32,7 +36,7 @@ export default {
     getAttractions() {
       Api.get('/attractions')
         .then(response => {
-          this.attractions = response.data // store the data array
+          this.attractions = response.data // Store the data array
         })
         .catch(err => {
           console.error(err)
@@ -40,7 +44,7 @@ export default {
     }
   },
   mounted() {
-    this.getAttractions() // fetch attractions when the component is mounted
+    this.getAttractions() // Fetch attractions when the component is mounted
   }
 }
 </script>
