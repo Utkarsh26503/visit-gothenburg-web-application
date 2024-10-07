@@ -1,23 +1,26 @@
 <template>
   <div class="attraction-details-page">
-    <div class="image-container">
-      <!-- empty div for potential image -->
-    </div>
-    <div class="text-container">
-      <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
-      <p class="location">{{ attraction.location }}</p>
-      <p class="rating">☆ {{ avgRating }}</p>
-      <p class="description">{{ attraction.description }}</p>
-      <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
+    <!-- Attraction Details Section -->
+    <div class="details-section">
+      <div class="image-container">
+        <!-- empty div for potential image -->
+      </div>
+      <div class="text-container">
+        <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
+        <p class="location">{{ attraction.location }}</p>
+        <p class="rating">☆ {{ avgRating }}</p>
+        <p class="description">{{ attraction.description }}</p>
+        <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
+      </div>
     </div>
 
     <!-- Reviews Section -->
     <div class="reviews-section">
-      <h2>Reviews:</h2>
+      <h2>Reviews</h2>
       <div v-if="reviews.length">
         <div v-for="(review, index) in reviews" :key="index" class="review-item">
-          <p class="review-stars">Rating: {{ review.stars }} ★</p>
-          <p class="review-text">{{ review.text }}</p>
+          <div class="review-stars">Rating: {{ review.stars }} ★</div>
+          <div class="review-text">{{ review.text }}</div>
         </div>
       </div>
       <div v-else>
@@ -99,16 +102,24 @@ export default {
 
 <style>
 .attraction-details-page {
-  display: flex; /* use flexbox to align items side by side */
   padding: 20px;
-  height: 100vh; /* full page coverage */
-  background-color: #f6f1e3; /* set background color */
+  background-color: #f6f1e3;
+}
+
+/* Attraction Details Section */
+.details-section {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: auto;
+  background-color: #f6f1e3; /* Background color */
+  padding: 20px 0;
 }
 
 .image-container {
   flex: 1; /* takes half the page */
   background-color: #e0e0e0; /* placeholder background color */
-  height: 100%; /* height */
+  height: 450px; /* test height XXXXXXXXXX*/
 }
 
 .text-container {
@@ -154,21 +165,33 @@ export default {
 
 .reviews-section {
   margin-top: 30px;
+  padding: 20px;
 }
 
 .review-item {
-  border-bottom: 1px solid #e0e0e0;
-  padding: 10px 0;
+  background-color: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  margin-bottom: 20px;
 }
 
 .review-stars {
   color: #ffc107;
   font-weight: bold;
+  margin-bottom: 5px;
 }
 
 .review-text {
   margin-top: 5px;
   color: #333;
+}
+
+/* Adjust overall page styles */
+.attraction-details-page h2 {
+  font-size: 2em;
+  color: #006aa7;
+  margin-bottom: 20px;
 }
 
 </style>
