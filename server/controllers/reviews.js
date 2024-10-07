@@ -83,14 +83,18 @@ router.get('/api/users/:authorID/reviews/:rId', async (req, res) => {
     }
 });
 
+// GET reviews for a specific attraction
 router.get('/api/attractions/:attractionsID/reviews', async (req, res) => {
     try {
-        const reviews = await Review.find({ attractions: req.params.attractionsID }).populate('text', 'stars').select('stars text _id');
+        const reviews = await Review.find({ attractions: req.params.attractionsID })
+            .populate('author', 'username')  // Populate author field to get the username
+            .select('stars text author _id'); // Include author field in the selection
         res.status(200).send(reviews);
     } catch (error) {
         res.status(500).send({ message: "Error retrieving reviews", error: error.message });
     }
 });
+
 
 //DELETE a Specific Review of a users
 router.delete('/api/users/:authorID/reviews/:rId', async (req, res) => {

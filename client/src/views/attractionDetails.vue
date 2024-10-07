@@ -19,6 +19,7 @@
       <h2>Reviews</h2>
       <div v-if="reviews.length">
         <div v-for="(review, index) in reviews" :key="index" class="review-item">
+          <div class="review-author">Author: {{ review.author.username }}</div>
           <div class="review-stars">Rating: {{ review.stars }} ★</div>
           <div class="review-text">{{ review.text }}</div>
         </div>
