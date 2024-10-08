@@ -75,6 +75,13 @@ export default {
       Api.get(`/attractions/${attractionId}/reviews`)
         .then(response => {
           this.reviews = response.data // Store reviews
+          // Calculate the average rating
+          if (this.reviews.length > 0) {
+            const totalStars = this.reviews.reduce((sum, review) => sum + review.stars, 0)
+            this.avgRating = (totalStars / this.reviews.length).toFixed(1) // Average rating to one decimal place
+          } else {
+            this.avgRating = 0 // No reviews yet
+          }
         })
         .catch(err => {
           console.error('Error fetching reviews:', err) // Log the error
