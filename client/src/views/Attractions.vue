@@ -22,14 +22,19 @@
 </template>
 
 <script>
-// @ is an alias to /src
+// Import the ReviewModal component
+
 import { Api } from '@/Api'
 
 export default {
   name: 'attractions',
   data() {
     return {
-      attractions: []
+      attractions: [], // List of attractions
+      isModalVisible: false, // Control the visibility of the review modal
+      selectedAttraction: '', // Hold the selected attraction name for the review modal
+      selectedAttractionId: '', // Hold the selected attraction ID
+      userId: '' // Store the logged-in user's ID
     }
   },
   methods: {
@@ -41,6 +46,40 @@ export default {
         .catch(err => {
           console.error(err)
         })
+    },
+
+    showReviewModal(attraction) {
+      this.selectedAttraction = attraction.attractionName // Set the selected attraction name
+      this.selectedAttractionId = attraction._id // Set the selected attraction ID
+      this.isModalVisible = true // Show the review modal
+    },
+    closeReviewModal() {
+      this.isModalVisible = false // Close the review modal
+      this.selectedAttraction = '' // Reset the selected attraction
+      this.selectedAttractionId = '' // Reset the selected attraction ID
+    },
+    submitReview(reviewData) {
+      console.log('Review Submitted:', reviewData)
+    },
+    addReviewToAttraction(reviewData) {
+      // Find the selected attraction in the local attractions list
+      const attraction = this.attractions.find(attr => attr._id === this.selectedAttractionId)
+
+      if (attraction) {
+        // Add the new review to the attraction's reviews array
+        if (!attraction.reviews) {
+          attraction.reviews = []
+        }
+        attraction.reviews.push(reviewData)
+
+        // Optionally, update the average rating locally (if avgRating is used)
+        const totalStars = attraction.reviews.reduce((sum, review) => sum + review.stars, 0)
+        attraction.avgRating = totalStars / attraction.reviews.length
+
+        console.log('Attraction updated with new review:', attraction)
+      } else {
+        console.error('Attraction not found in the local state.')
+      }
     }
   },
   mounted() {

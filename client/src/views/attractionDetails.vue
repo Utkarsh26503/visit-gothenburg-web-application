@@ -1,59 +1,126 @@
 <template>
   <div class="attraction-details-page">
-    <div class="image-container">
-      <!-- empty div for potential image -->
+    <!-- Attraction Details Section -->
+    <div class="details-section">
+      <div class="image-container">
+        <!-- empty div for potential image -->
+      </div>
+      <div class="text-container">
+        <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
+        <p class="location">{{ attraction.location }}</p>
+        <p class="rating">☆ {{ avgRating }}</p>
+        <p class="description">{{ attraction.description }}</p>
+        <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
+      </div>
     </div>
-    <div class="text-container">
-      <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
-      <p class="location">{{ attraction.location }}</p>
-      <p class="rating">☆ {{ attraction.avgRating }}</p>
-      <p class="description">{{ attraction.description }}</p>
-      <button class="write-review-button">WRITE REVIEW</button>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <h2>Reviews</h2>
+      <div v-if="reviews.length">
+        <div v-for="(review, index) in reviews" :key="index" class="review-item">
+          <div class="review-author">Author: {{ review.author.username }}</div>
+          <div class="review-stars">Rating: {{ review.stars }} ★</div>
+          <div class="review-text">{{ review.text }}</div>
+        </div>
+      </div>
+      <div v-else>
+        <p>No reviews yet.</p>
+      </div>
     </div>
+
+    <!-- Review Modal -->
+    <ReviewModal
+      v-if="isReviewModalVisible"
+      :isVisible="isReviewModalVisible"
+      :attractionName="attraction.attractionName"
+      :attractionId="attraction._id"
+      @close-modal="closeReviewModal"
+      @submit-review="handleReviewSubmit"
+    />
   </div>
 </template>
 
 <script>
-// @ is an alias to /src
 import { Api } from '@/Api'
+import ReviewModal from '@/component/ReviewModal.vue'
 
 export default {
   name: 'AttractionDetails',
+  components: {
+    ReviewModal
+  },
   data() {
     return {
-      attraction: {} // initialize as an empty object
+      attraction: {}, // Attraction details
+      reviews: [], // Array to store reviews
+      avgRating: 0, // Store the average rating
+      isReviewModalVisible: false // Modal visibility state
     }
   },
   methods: {
     getAttractionDetails() {
-      const attractionId = this.$route.params.id // get the id from route
+      const attractionId = this.$route.params.id // Get attraction ID from route
       Api.get(`/attractions/${attractionId}`)
         .then(response => {
-          this.attraction = response.data // store the fetched attraction details
+          this.attraction = response.data // Store the fetched attraction details
         })
         .catch(err => {
           console.error(err)
         })
+    },
+    getReviews() {
+      const attractionId = this.$route.params.id
+      console.log('Fetching reviews for attraction:', attractionId) // Add this line to check the attractionId
+      Api.get(`/attractions/${attractionId}/reviews`)
+        .then(response => {
+          this.reviews = response.data // Store reviews
+        })
+        .catch(err => {
+          console.error('Error fetching reviews:', err) // Log the error
+        })
+    },
+
+    showReviewModal() {
+      // Show the review modal
+      this.isReviewModalVisible = true
+    },
+    closeReviewModal() {
+      // Close the modal
+      this.isReviewModalVisible = false
+    },
+    handleReviewSubmit(reviewData) {
+      // After submitting a new review, refresh the reviews and update the average rating
+      this.getReviews()
     }
   },
   mounted() {
-    this.getAttractionDetails() // fetch attraction details when the component is mounted
+    this.getAttractionDetails() // Fetch attraction details when the component is mounted
+    this.getReviews() // Fetch reviews when the component is mounted
   }
 }
 </script>
 
 <style>
 .attraction-details-page {
-  display: flex; /* use flexbox to align items side by side */
   padding: 20px;
-  height: 100vh; /* full page coverage */
-  background-color: #f6f1e3; /* set background color */
+  background-color: #f6f1e3;
+}
+
+/* Attraction Details Section */
+.details-section {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: auto;
+  background-color: #f6f1e3; /* Background color */
+  padding: 20px 0;
 }
 
 .image-container {
   flex: 1; /* takes half the page */
   background-color: #e0e0e0; /* placeholder background color */
-  height: 100%; /* height */
+  height: 450px; /* test height XXXXXXXXXX*/
 }
 
 .text-container {
@@ -96,4 +163,36 @@ export default {
 .write-review-button:hover {
   background-color: #0056b3; /* darker shade on hover */
 }
+
+.reviews-section {
+  margin-top: 30px;
+  padding: 20px;
+}
+
+.review-item {
+  background-color: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.review-stars {
+  color: #ffc107;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.review-text {
+  margin-top: 5px;
+  color: #333;
+}
+
+/* Adjust overall page styles */
+.attraction-details-page h2 {
+  font-size: 2em;
+  color: #006aa7;
+  margin-bottom: 20px;
+}
+
 </style>

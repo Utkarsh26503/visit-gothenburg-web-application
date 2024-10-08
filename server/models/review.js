@@ -10,5 +10,4 @@ var reviewSchema = new Schema({
     attractions: {type: mongoose.Schema.Types.ObjectId, ref: 'attraction' , required: true},
     comments: [{type: mongoose.Schema.Types.ObjectId, ref: 'comment'}]
 });
-
 module.exports = mongoose.model('review', reviewSchema);
