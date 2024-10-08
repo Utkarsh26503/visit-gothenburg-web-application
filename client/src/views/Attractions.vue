@@ -2,7 +2,7 @@
   <div class="attractions-page">
     <b-container fluid>
       <div class="header-container">
-        <button id="del-all-button"> Delete All Attractions </button>
+        <button id="del-all-button" @click="deleteAllAttractions"> Delete All Attractions </button>
         <h1 class="attractions-title">Attractions</h1>
       </div>
       <div class="attractions-list">
@@ -48,6 +48,18 @@ export default {
         })
         .catch(err => {
           console.error(err)
+        })
+    },
+
+    // Delete all attractions
+    deleteAllAttractions() {
+      Api.delete('/attractions')
+        .then(() => {
+          this.attractions = [] // Clear the local list of attractions
+          console.log('All attractions have been deleted')
+        })
+        .catch(err => {
+          console.error('Error deleting attractions:', err)
         })
     },
 
