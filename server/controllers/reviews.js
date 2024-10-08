@@ -43,8 +43,16 @@ router.post('/api/users/:authorID/reviews', async (req, res) => {
         
         console.log("Attraction found:", attraction);
         attraction.reviews.push(review._id); // Add review to attraction
+        
+        // Fetch all reviews for the attraction to calculate avgRating
+        const reviews = await Review.find({ attractions: req.body.attractions });
+        
+        // Calculate the new average rating
+        const totalStars = reviews.reduce((sum, r) => sum + r.stars, 0);
+        attraction.avgRating = (totalStars / reviews.length).toFixed(1); // Update avgRating
+
         await attraction.save();
-        console.log("Attraction updated with review.");
+        console.log("Attraction updated with review and avgRating:", attraction.avgRating);
 
         res.status(201).send(review);
     } catch (error) {
