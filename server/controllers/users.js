@@ -31,14 +31,15 @@ router.post('/api/users', async(req,res) => {
 router.get('/api/users/:username', async(req,res) => {
     try {
         const user = await User.findOne(req.params);
-
-        if (!user){
-           return res.status(404).send({ message: "User not found"});
-        }
         res.status(201).send(user); 
     }
     catch(error){
-        res.status(500).send({ message: "Error finding user" , error: error.message});    
+        const users = await User.findOne(req.params);
+        if (users) {
+            res.status(404).send({ message:'This user does not exist', error: error.message});
+        } else {
+            res.status(500).send({ message: "Error fetching user", error: error.message});
+        }    
     }
 });
 
@@ -57,7 +58,7 @@ router.get('/api/users', async(req,res) =>{
 })
 
 //Patch for password
-router.patch('/api/users/:userId', async(req,res) => {
+router.patch('/api/users/:username', async(req,res) => {
     try{
         const user = await User.findOneAndUpdate(req.params,{email: req.body.email,password: req.body.password});
         
@@ -73,7 +74,7 @@ router.patch('/api/users/:userId', async(req,res) => {
 
 
 //Delete user
-router.delete('/api/users/:userId', async(req,res) =>{
+router.delete('/api/users/:username', async(req,res) =>{
     try {
         const user = await User.findOneAndDelete(req.params);
         res.status(201).send({ message:"user successfully deleted"});

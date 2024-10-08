@@ -45,7 +45,7 @@ export default {
       Api.get(`/users/${username}`)
         .then(response => {
           const user = response.data // Store the fetched user
-          if (!(response.status === 404) && (user.password === this.password)) {
+          if (user.password === this.password) {
             const userData = JSON.stringify(user)
             localStorage.setItem('user', userData)
             this.$router.push('/')
@@ -53,9 +53,13 @@ export default {
             alert('incorrect login information')
           }
         })
-        .catch(err => {
-          console.error(err)
-          alert('An error occurred while logging in. Please try again.')
+        .catch(error => {
+          if (error.response.status === 404) {
+            alert('incorrect login information')
+          } else {
+            console.error(error)
+            alert('An error occurred while logging in. Please try again.')
+          }
         })
     }
   }

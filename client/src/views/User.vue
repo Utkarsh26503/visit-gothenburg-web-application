@@ -45,9 +45,8 @@ export default {
           password: this.password
         }
 
-        // Send a PATCH request to edit a user
-        const username = this.username
-        const response = await Api.patch(`/users/${username}`, userData)
+        // Send a POST request to add a user
+        const response = await Api.patch(`/users/${this.username}`, userData)
         // Handle success
         if (response.status === 201) {
           localStorage.setItem('user', userData)
@@ -67,22 +66,20 @@ export default {
       localStorage.removeItem('user')
       this.$router.push('/')
     },
-    deleteUser() {
-      const username = this.username
-      Api.delete(`/users/${username}`)
-        .then(response => {
-          if (confirm('Are you sure you want to delete your account?')) {
-            if (response.status === 201) {
-              localStorage.removeItem('user')
-              this.$router.push('/')
-            }
+    async deleteUser() {
+      try {
+        if (confirm('Are you sure you want to delete your account?')) {
+          const response = await Api.delete(`/users/${this.username}`)
+          if (response.status === 201) {
+            localStorage.removeItem('user')
+            this.$router.push('/')
           }
-        })
-        .catch(error => {
-          // Handle error
-          console.error('Error deleting user:', error)
-          alert('An error occurred while deleting user. Please try again.')
-        })
+        }
+      } catch (error) {
+        // Handle error
+        console.error('Error deleting user:', error)
+        alert('An error occurred while deleting user. Please try again.')
+      }
     }
   }
 }
