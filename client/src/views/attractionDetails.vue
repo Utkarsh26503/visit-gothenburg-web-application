@@ -25,6 +25,18 @@
 
           <!-- Edit Button for each review -->
           <button @click="openEditModal(review)">Edit</button>
+
+          <!-- Reply Button -->
+          <button @click="openCommentModal(review._id)">Reply</button>
+
+          <!-- Comments Section -->
+          <div class="comments-section" v-if="review.comments && review.comments.length">
+            <h3>Comments:</h3>
+            <div v-for="(comment, commentIndex) in review.comments" :key="commentIndex" class="comment-item">
+              <p class="comment-author">{{ comment.author.username }}:</p>
+              <p class="comment-text">{{ comment.reply }}</p>
+            </div>
+          </div>
         </div>
       </div>
       <div v-else>
@@ -51,17 +63,28 @@
       @close-modal="closeEditModal"
       @submit-review="handleEditSubmit"
     />
+
+    <!-- Comment Modal for Replying to Reviews -->
+    <CommentModal
+      v-if="isCommentModalVisible"
+      :isVisible="isCommentModalVisible"
+      :reviewId="currentReviewId"
+      @close-modal="closeCommentModal"
+      @submit-comment="handleCommentSubmit"
+    />
   </div>
 </template>
 
 <script>
 import { Api } from '@/Api'
 import ReviewModal from '@/component/ReviewModal.vue'
+import CommentModal from '@/component/CommentModal.vue'
 
 export default {
   name: 'AttractionDetails',
   components: {
-    ReviewModal
+    ReviewModal,
+    CommentModal
   },
   data() {
     return {
@@ -70,32 +93,33 @@ export default {
       avgRating: 0, // Store the average rating
       isReviewModalVisible: false, // Modal visibility for adding reviews
       isEditModalVisible: false, // Modal visibility for editing reviews
-      currentReview: null // To store the review currently being edited
+      isCommentModalVisible: false, // Modal visibility for adding comments
+      currentReview: null, // To store the review currently being edited
+      currentReviewId: null // To store the review ID for which a comment is being added
     }
   },
   methods: {
     getAttractionDetails() {
-      const attractionId = this.$route.params.id // Get attraction ID from route
+      const attractionId = this.$route.params.id
       Api.get(`/attractions/${attractionId}`)
         .then(response => {
-          this.attraction = response.data // Store the fetched attraction details
+          this.attraction = response.data
         })
         .catch(err => {
-          console.error(err)
+          console.error('Error fetching attraction details:', err)
         })
     },
     getReviews() {
       const attractionId = this.$route.params.id
-      console.log('Fetching reviews for attraction:', attractionId)
       Api.get(`/attractions/${attractionId}/reviews`)
         .then(response => {
-          this.reviews = response.data // Store reviews
+          this.reviews = response.data
           // Calculate the average rating
           if (this.reviews.length > 0) {
             const totalStars = this.reviews.reduce((sum, review) => sum + review.stars, 0)
-            this.avgRating = (totalStars / this.reviews.length).toFixed(1) // Average rating to one decimal place
+            this.avgRating = (totalStars / this.reviews.length).toFixed(1)
           } else {
-            this.avgRating = 0 // No reviews yet
+            this.avgRating = 0
           }
         })
         .catch(err => {
@@ -109,7 +133,8 @@ export default {
       this.isReviewModalVisible = false
     },
     handleReviewSubmit(reviewData) {
-      this.getReviews() // Refresh the reviews after submission
+      this.getReviews()
+      this.closeReviewModal()
     },
 
     // Open the modal for editing a review
@@ -131,16 +156,41 @@ export default {
         .catch(error => {
           console.error('Error updating review:', error)
         })
+    },
+
+    // Open the modal for adding a comment to a review
+    openCommentModal(reviewId) {
+      this.currentReviewId = reviewId
+      this.isCommentModalVisible = true
+    },
+    closeCommentModal() {
+      this.isCommentModalVisible = false
+    },
+    handleCommentSubmit(commentData) {
+      // Find the review and add the comment to it
+      const updatedReviews = [...this.reviews]
+      const reviewIndex = updatedReviews.findIndex(r => r._id === this.currentReviewId)
+
+      if (reviewIndex !== -1) {
+        const review = updatedReviews[reviewIndex]
+        if (!review.comments) {
+          review.comments = []
+        }
+        review.comments.push(commentData)
+        this.reviews = updatedReviews // Update the reviews array with the new comment
+      }
+      this.closeCommentModal()
     }
   },
   mounted() {
-    this.getAttractionDetails() // Fetch attraction details when the component is mounted
-    this.getReviews() // Fetch reviews when the component is mounted
+    this.getAttractionDetails()
+    this.getReviews()
   }
 }
 </script>
 
 <style>
+
 .attraction-details-page {
   padding: 20px;
   background-color: #f6f1e3;
@@ -152,47 +202,47 @@ export default {
   flex-direction: row;
   width: 100%;
   height: auto;
-  background-color: #f6f1e3; /* Background color */
+  background-color: #f6f1e3;
   padding: 20px 0;
 }
 
 .image-container {
-  flex: 1; /* takes half the page */
-  background-color: #e0e0e0; /* placeholder background color */
-  height: 450px; /* test height XXXXXXXXXX*/
+  flex: 1;
+  background-color: #e0e0e0;
+  height: 450px;
 }
 
 .text-container {
-  flex: 1; /* takes half the page */
+  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: left; /* aligns text vertically in the center */
-  padding: 20px; /* add padding for spacing */
+  justify-content: left;
+  padding: 20px;
 }
 
 .attraction-title {
   font-size: 4em;
-  margin-bottom: 5px; /* space below the title */
+  margin-bottom: 5px;
   color: #006aa7;
   font-weight: 500;
   text-align: left;
 }
 
 .rating, .location, .description {
-  margin: 5px 0; /* space between text elements */
+  margin: 5px 0;
   color: #006aa7;
   text-align: left;
   font-size: 1.2em;
 }
 
 .write-review-button {
-  margin-top: 20px; /* space above the button */
-  padding: 10px 20px; /* padding for button */
+  margin-top: 20px;
+  padding: 10px 20px;
   background-color: #60cbe4;
   color: #f6f1e3;
   border: none;
-  border-radius: 35px; /* rounded corners */
-  cursor: pointer; /* pointer on hover */
+  border-radius: 35px;
+  cursor: pointer;
   font-weight: bold;
   width: 275px;
   height: 60px;
@@ -200,7 +250,7 @@ export default {
 }
 
 .write-review-button:hover {
-  background-color: #0056b3; /* darker shade on hover */
+  background-color: #0056b3;
 }
 
 .reviews-section {
@@ -227,11 +277,27 @@ export default {
   color: #333;
 }
 
-/* Adjust overall page styles */
+.comments-section {
+  margin-top: 10px;
+}
+
+.comment-item {
+  margin-left: 20px;
+}
+
+.comment-author {
+  font-weight: bold;
+  color: #006aa7;
+}
+
+.comment-text {
+  margin-top: 5px;
+  color: #333;
+}
+
 .attraction-details-page h2 {
   font-size: 2em;
   color: #006aa7;
   margin-bottom: 20px;
 }
-
 </style>
