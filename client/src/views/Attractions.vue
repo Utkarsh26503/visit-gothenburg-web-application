@@ -2,6 +2,7 @@
   <div class="attractions-page">
     <b-container fluid>
       <h1 class="attractions-title">Attractions</h1>
+      <button id="del-all-button"> Delete All Attractions </button>
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <div class="attraction-boxes">
@@ -100,6 +101,15 @@ export default {
     color: #006aa7;
     text-align: center; /* center the title */
     margin-bottom: 20px; /* space below the title */
+  }
+
+  #del-all-button {
+    background-color: #b12f2f;
+    color: #f6f1e3; /* text color */
+    border: none;
+    padding: 10px;
+    margin-bottom: 20px; /* space towards attraction boxes */
+    border-radius: 10px;
   }
 
   .attractions-list {
