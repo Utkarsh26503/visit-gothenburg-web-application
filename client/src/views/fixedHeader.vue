@@ -5,15 +5,46 @@
         </b-navbar-brand>
         <div>
             <router-link :to="{ path: '/attractions' }"> <button class="header-options"> ATTRACTIONS </button></router-link>
-            <button id="userRedirect" class="header-options"> MY PAGE </button>
+            <button v-on:pointermove="manageAccount()" v-on:click="accountRedirect()" class="header-options" id="account"> {{ accountView }}</button>
         </div>
     </b-navbar>
 </template>
 
+<script>
+
+export default {
+  name: 'login',
+  data() {
+    return {
+      accountView: 'LOG IN'
+    }
+  },
+  methods: {
+    manageAccount() {
+      if (localStorage.getItem('user') !== null) {
+        this.accountView = 'MY PAGE'
+      } else {
+        this.accountView = 'LOG IN'
+      }
+    },
+    accountRedirect() {
+      if (localStorage.getItem('user') !== null) {
+        if (!localStorage.getItem('user').isAdmin) {
+          this.$router.push('/user')
+        }
+      } else {
+        this.$router.push('/login')
+      }
+    }
+  }
+}
+
+</script>
+
 <style>
 
 .navbar-brand > img {
-   width: 8vw;
+   width: 18vh;
 }
 
 .vgHeader {
@@ -32,4 +63,5 @@
     font-weight: bold;
     background-color: transparent;
 }
+
 </style>
