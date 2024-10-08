@@ -38,14 +38,14 @@ export default {
     }
   },
   methods: {
-    async postUser() {
+    async patchUser() {
       try {
         const userData = {
           email: this.email,
           password: this.password
         }
 
-        // Send a POST request to add a user
+        // Send a PATCH request to edit user information
         const response = await Api.patch(`/users/${this.username}`, userData)
         // Handle success
         if (response.status === 201) {
