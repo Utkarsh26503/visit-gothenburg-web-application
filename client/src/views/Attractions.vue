@@ -1,8 +1,10 @@
 <template>
   <div class="attractions-page">
     <b-container fluid>
-      <h1 class="attractions-title">Attractions</h1>
-      <button id="del-all-button"> Delete All Attractions </button>
+      <div class="header-container">
+        <button id="del-all-button"> Delete All Attractions </button>
+        <h1 class="attractions-title">Attractions</h1>
+      </div>
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <div class="attraction-boxes">
@@ -95,20 +97,28 @@ export default {
     min-height: 100vh; /* full page coverage */
   }
 
+  .header-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 10px;
+  }
+
   .attractions-title {
-    padding-top: 10px;
     font-size: 3em;
     color: #006aa7;
     text-align: center; /* center the title */
-    margin-bottom: 20px; /* space below the title */
   }
 
   #del-all-button {
+    position: absolute;
+    left: 0;
     background-color: #b12f2f;
     color: #f6f1e3; /* text color */
     border: none;
     padding: 10px;
-    margin-bottom: 20px; /* space towards attraction boxes */
+    margin-left: 20px;
     border-radius: 10px;
   }
 
