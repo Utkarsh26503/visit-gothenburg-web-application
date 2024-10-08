@@ -22,6 +22,9 @@
           <div class="review-author">Author: {{ review.author.username }}</div>
           <div class="review-stars">Rating: {{ review.stars }} ★</div>
           <div class="review-text">{{ review.text }}</div>
+
+          <!-- Edit Button for each review -->
+          <button @click="openEditModal(review)">Edit</button>
         </div>
       </div>
       <div v-else>
@@ -29,7 +32,7 @@
       </div>
     </div>
 
-    <!-- Review Modal -->
+    <!-- Review Modal for Adding New Reviews -->
     <ReviewModal
       v-if="isReviewModalVisible"
       :isVisible="isReviewModalVisible"
@@ -37,6 +40,16 @@
       :attractionId="attraction._id"
       @close-modal="closeReviewModal"
       @submit-review="handleReviewSubmit"
+    />
+
+    <!-- Review Modal for Editing Existing Reviews -->
+    <ReviewModal
+      v-if="isEditModalVisible"
+      :isVisible="isEditModalVisible"
+      :attractionName="attraction.attractionName"
+      :review="currentReview"
+      @close-modal="closeEditModal"
+      @submit-review="handleEditSubmit"
     />
   </div>
 </template>
@@ -55,7 +68,9 @@ export default {
       attraction: {}, // Attraction details
       reviews: [], // Array to store reviews
       avgRating: 0, // Store the average rating
-      isReviewModalVisible: false // Modal visibility state
+      isReviewModalVisible: false, // Modal visibility for adding reviews
+      isEditModalVisible: false, // Modal visibility for editing reviews
+      currentReview: null // To store the review currently being edited
     }
   },
   methods: {
@@ -71,7 +86,7 @@ export default {
     },
     getReviews() {
       const attractionId = this.$route.params.id
-      console.log('Fetching reviews for attraction:', attractionId) // Add this line to check the attractionId
+      console.log('Fetching reviews for attraction:', attractionId)
       Api.get(`/attractions/${attractionId}/reviews`)
         .then(response => {
           this.reviews = response.data // Store reviews
@@ -84,21 +99,38 @@ export default {
           }
         })
         .catch(err => {
-          console.error('Error fetching reviews:', err) // Log the error
+          console.error('Error fetching reviews:', err)
         })
     },
-
     showReviewModal() {
-      // Show the review modal
       this.isReviewModalVisible = true
     },
     closeReviewModal() {
-      // Close the modal
       this.isReviewModalVisible = false
     },
     handleReviewSubmit(reviewData) {
-      // After submitting a new review, refresh the reviews and update the average rating
-      this.getReviews()
+      this.getReviews() // Refresh the reviews after submission
+    },
+
+    // Open the modal for editing a review
+    openEditModal(review) {
+      this.currentReview = { ...review } // Copy the review to avoid direct mutations
+      this.isEditModalVisible = true // Show the edit modal
+    },
+    closeEditModal() {
+      this.isEditModalVisible = false
+      this.currentReview = null // Reset the current review
+    },
+    handleEditSubmit(updatedReviewData) {
+      // Send a PUT request to update the review
+      Api.put(`/reviews/${this.currentReview._id}`, updatedReviewData)
+        .then(() => {
+          this.getReviews() // Refresh the reviews list after editing
+          this.closeEditModal() // Close the edit modal
+        })
+        .catch(error => {
+          console.error('Error updating review:', error)
+        })
     }
   },
   mounted() {
