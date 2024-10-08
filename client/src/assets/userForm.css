@@ -4,13 +4,13 @@
 }
 
 .left {
-  flex:70%;
+  flex:75%;
   background-color: #F6F1E3;
   height: 88vh;
 }
 
 .right {
-  flex:30%;
+  flex:25%;
   background-color: #5CC0D9;
   height: 88vh;
   text-align: center;

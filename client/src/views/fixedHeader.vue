@@ -29,7 +29,9 @@ export default {
     },
     accountRedirect() {
       if (localStorage.getItem('user') !== null) {
-        if (!localStorage.getItem('user').isAdmin) {
+        if (JSON.parse(localStorage.getItem('user')).isAdmin) {
+          this.$router.push('/admin')
+        } else {
           this.$router.push('/user')
         }
       } else {

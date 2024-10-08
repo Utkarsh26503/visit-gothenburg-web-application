@@ -31,15 +31,6 @@ export default {
     }
   },
   methods: {
-    getMessage() {
-      Api.get('/')
-        .then(response => {
-          this.message = response.data.message
-        })
-        .catch(error => {
-          this.message = error
-        })
-    },
     getUser() {
       const username = this.username
       Api.get(`/users/${username}`)

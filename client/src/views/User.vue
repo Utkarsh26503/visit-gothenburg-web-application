@@ -50,7 +50,7 @@ export default {
         // Handle success
         if (response.status === 201) {
           localStorage.setItem('user', userData)
-          this.$router.push('/')
+          alert('information updated')
         }
       } catch (error) {
         if (error.response.status === 400) {
@@ -58,7 +58,7 @@ export default {
         } else {
           // Handle error
           console.error('Error editing user:', error)
-          alert('An error occurred while creating user. Please try again.')
+          alert('An error occurred while updating user. Please try again.')
         }
       }
     },
