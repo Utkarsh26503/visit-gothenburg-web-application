@@ -35,18 +35,39 @@ export default {
   },
   data() {
     return {
-      commentText: ''
+      commentText: '',
+      users: [],
+      userId: null
     }
   },
+  mounted() {
+    this.getUsers()
+  },
   methods: {
+    getUsers() {
+      // Fetch the list of users
+      Api.get('/users')
+        .then(response => {
+          this.users = response.data
+
+          // Automatically select the first user as the default
+          if (this.users.length) {
+            this.userId = this.users[0]._id // Set userId to the first user's ID
+          }
+        })
+        .catch(error => {
+          console.log('Error fetching users:', error)
+        })
+    },
     cancelComment() {
       this.$emit('close-modal')
       this.commentText = ''
     },
     submitComment() {
-      if (this.commentText.trim()) {
+      if (this.commentText.trim() && this.userId) {
         const requestData = {
-          reply: this.commentText
+          reply: this.commentText,
+          author: this.userId
         }
 
         Api.post(`/reviews/${this.reviewId}/comments`, requestData)
