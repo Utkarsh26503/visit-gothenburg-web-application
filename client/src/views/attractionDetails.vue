@@ -23,11 +23,14 @@
           <div class="review-stars">Rating: {{ review.stars }} ★</div>
           <div class="review-text">{{ review.text }}</div>
 
-          <!-- Edit Button for each review -->
-          <button @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
+          <!-- Buttons for each review -->
+          <div class="review-buttons">
+            <!-- Edit Button for each review -->
+            <button @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
 
-          <!-- Reply Button -->
-          <button @click="openCommentModal(review._id)">Reply</button>
+            <!-- Reply Button -->
+            <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
+          </div>
 
           <!-- Comments Section -->
           <div class="comments-section" v-if="review.comments && review.comments.length">
@@ -277,7 +280,12 @@ export default {
   color: #333;
 }
 
-/* Unique Edit Button */
+.review-buttons {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
 .edit-button {
   background-color: #f0f0f0;
   border: 1px solid #ccc;
@@ -290,6 +298,21 @@ export default {
 
 .edit-button:hover {
   background-color: #e6e6e6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.reply-button {
+  background-color: #e7f3ff;
+  border: 1px solid #007bff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reply-button:hover {
+  background-color: #cce5ff;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
