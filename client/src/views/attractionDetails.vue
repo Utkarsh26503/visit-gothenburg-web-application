@@ -24,7 +24,7 @@
           <div class="review-text">{{ review.text }}</div>
 
           <!-- Edit Button for each review -->
-          <button @click="openEditModal(review)">Edit</button>
+          <button @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
 
           <!-- Reply Button -->
           <button @click="openCommentModal(review._id)">Reply</button>
@@ -275,6 +275,22 @@ export default {
 .review-text {
   margin-top: 5px;
   color: #333;
+}
+
+/* Unique Edit Button */
+.edit-button {
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.edit-button:hover {
+  background-color: #e6e6e6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .comments-section {
