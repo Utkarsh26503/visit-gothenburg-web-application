@@ -11,7 +11,7 @@
         <p class="rating">☆ {{ avgRating }}</p>
         <p class="description">{{ attraction.description }}</p>
         <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
-        <button class="delete-attraction-button"> DELETE ATTRACTION </button>
+        <button class="delete-attraction-button" @click="deleteAttraction"> DELETE ATTRACTION </button>
       </div>
     </div>
 
@@ -182,6 +182,21 @@ export default {
 
     showReviewModal() {
       this.isReviewModalVisible = true
+    },
+
+    async deleteAttraction() {
+      const attractionId = this.$route.params.id
+      try {
+        const confirmed = confirm('Are you sure you want to delete this attraction?')
+        if (confirmed) {
+          await Api.delete(`/attractions/${attractionId}`)
+          alert('Attraction successfully deleted.')
+          this.$router.push('/Attractions') // Redirect to attractions page
+        }
+      } catch (error) {
+        console.error('Error deleting attraction:', error)
+        alert('An error occurred while deleting the attraction.')
+      }
     },
 
     closeReviewModal() {
