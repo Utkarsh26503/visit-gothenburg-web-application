@@ -213,17 +213,29 @@ export default {
   }
 
   .attraction-box {
-    background-color: #006aa7; /* blue background, same as palette */
+    background-color: #006aa7; /* blue background */
     color: white; /* text color */
     padding: 20px; /* padding inside box */
-    text-align: center; /* center text */
     width: 100%; /* full width of box */
     height: 275px; /* fixed height for boxes */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* shadow */
+    transition: transform 0.2s; /* hover effect */
     display: flex; /* flexbox to center content */
     flex-direction: column; /* stack content vertically */
     justify-content: center; /* center vertically */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* add shadow */
-    transition: transform 0.2s; /* transition for hover effect */
+    align-items: center; /* center horizontally */
+    text-align: center; /* ensure text is centered */
+    text-decoration: none;
+  }
+
+  .attraction-content {
+    display: flex; /* flexbox to center text */
+    flex-direction: column; /* stack content vertically */
+    justify-content: center; /* vertically center content */
+    align-items: center; /* horizontally center content */
+    width: 100%; /* make sure content takes up full width */
+    height: 100%; /* make sure content takes up full height */
+    text-align: center; /* ensure text is centered */
   }
 
   .attraction-box:hover {
