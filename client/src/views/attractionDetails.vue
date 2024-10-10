@@ -31,14 +31,14 @@
             <!-- Reply Button -->
             <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
 
-            <!-- Show Comments Button -->
-            <button @click="fetchComments(review._id)" class="show-comments-button">
-              👁️ Show Comments
+            <!-- Show/Hide Comments Button -->
+            <button @click="toggleComments(review._id)" class="show-comments-button">
+              {{ review.showComments ? 'Hide Comments' : '👁️ Show Comments' }}
             </button>
           </div>
 
           <!-- Comments Section -->
-          <div class="comments-section" v-if="review.comments && review.comments.length">
+          <div class="comments-section" v-if="review.showComments && review.comments && review.comments.length">
             <h3>Comments:</h3>
             <div v-for="(comment, commentIndex) in review.comments" :key="commentIndex" class="comment-item">
               <div class="comment-header">
@@ -150,7 +150,6 @@ export default {
 
           if (reviewIndex !== -1) {
             if (Array.isArray(response.data)) {
-              // Use splice to replace the review object with a new one containing updated comments
               const updatedReview = { ...this.reviews[reviewIndex], comments: response.data }
               this.reviews.splice(reviewIndex, 1, updatedReview)
               console.log('Comments added to review using splice:', updatedReview)
@@ -164,6 +163,20 @@ export default {
         .catch(error => {
           console.error('Error fetching comments:', error)
         })
+    },
+
+    toggleComments(reviewId) {
+      const reviewIndex = this.reviews.findIndex(review => review._id === reviewId)
+      if (reviewIndex !== -1) {
+        const review = this.reviews[reviewIndex]
+        if (!review.showComments && (!review.comments || review.comments.length === 0)) {
+          // Fetch comments only if they're not already loaded and visible
+          this.fetchComments(reviewId)
+        }
+        // Toggle the visibility of comments
+        review.showComments = !review.showComments
+        this.$set(this.reviews, reviewIndex, review) // Ensure reactivity
+      }
     },
 
     showReviewModal() {
@@ -231,7 +244,6 @@ export default {
 </script>
 
 <style>
-
 .attraction-details-page {
   padding: 20px;
   background-color: #f6f1e3;
