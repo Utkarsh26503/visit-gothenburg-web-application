@@ -22,6 +22,31 @@
           <div class="review-author">Author: {{ review.author.username }}</div>
           <div class="review-stars">Rating: {{ review.stars }} ★</div>
           <div class="review-text">{{ review.text }}</div>
+
+          <!-- Buttons for each review -->
+          <div class="review-buttons">
+            <!-- Edit Button for each review -->
+            <button @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
+
+            <!-- Reply Button -->
+            <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
+
+            <!-- Show/Hide Comments Button -->
+            <button @click="toggleComments(review._id)" class="show-comments-button">
+              {{ review.showComments ? 'Hide Comments' : '👁️ Show Comments' }}
+            </button>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="comments-section" v-if="review.showComments && review.comments && review.comments.length">
+            <h3>Comments:</h3>
+            <div v-for="(comment, commentIndex) in review.comments" :key="commentIndex" class="comment-item">
+              <div class="comment-header">
+                <p class="comment-author">{{ comment.author.username }}</p>
+              </div>
+              <p class="comment-text">{{ comment.reply }}</p>
+            </div>
+          </div>
         </div>
       </div>
       <div v-else>
@@ -29,7 +54,7 @@
       </div>
     </div>
 
-    <!-- Review Modal -->
+    <!-- Review Modal for Adding New Reviews -->
     <ReviewModal
       v-if="isReviewModalVisible"
       :isVisible="isReviewModalVisible"
@@ -38,65 +63,182 @@
       @close-modal="closeReviewModal"
       @submit-review="handleReviewSubmit"
     />
+
+    <!-- Review Modal for Editing Existing Reviews -->
+    <ReviewModal
+      v-if="isEditModalVisible"
+      :isVisible="isEditModalVisible"
+      :attractionName="attraction.attractionName"
+      :review="currentReview"
+      @close-modal="closeEditModal"
+      @submit-review="handleEditSubmit"
+    />
+
+    <!-- Comment Modal for Replying to Reviews -->
+    <CommentModal
+      v-if="isCommentModalVisible"
+      :isVisible="isCommentModalVisible"
+      :reviewId="currentReviewId"
+      @close-modal="closeCommentModal"
+      @submit-comment="handleCommentSubmit"
+    />
   </div>
 </template>
 
 <script>
 import { Api } from '@/Api'
 import ReviewModal from '@/component/ReviewModal.vue'
+import CommentModal from '@/component/CommentModal.vue'
 
 export default {
   name: 'AttractionDetails',
   components: {
-    ReviewModal
+    ReviewModal,
+    CommentModal
   },
   data() {
     return {
       attraction: {}, // Attraction details
       reviews: [], // Array to store reviews
       avgRating: 0, // Store the average rating
-      isReviewModalVisible: false // Modal visibility state
+      isReviewModalVisible: false, // Modal visibility for adding reviews
+      isEditModalVisible: false, // Modal visibility for editing reviews
+      isCommentModalVisible: false, // Modal visibility for adding comments
+      currentReview: null, // To store the review currently being edited
+      currentReviewId: null // To store the review ID for which a comment is being added
     }
   },
   methods: {
     getAttractionDetails() {
-      const attractionId = this.$route.params.id // Get attraction ID from route
+      const attractionId = this.$route.params.id
       Api.get(`/attractions/${attractionId}`)
         .then(response => {
-          this.attraction = response.data // Store the fetched attraction details
+          this.attraction = response.data
         })
         .catch(err => {
-          console.error(err)
-        })
-    },
-    getReviews() {
-      const attractionId = this.$route.params.id
-      console.log('Fetching reviews for attraction:', attractionId) // Add this line to check the attractionId
-      Api.get(`/attractions/${attractionId}/reviews`)
-        .then(response => {
-          this.reviews = response.data // Store reviews
-        })
-        .catch(err => {
-          console.error('Error fetching reviews:', err) // Log the error
+          console.error('Error fetching attraction details:', err)
         })
     },
 
+    getReviews() {
+      const attractionId = this.$route.params.id
+      Api.get(`/attractions/${attractionId}/reviews`)
+        .then(response => {
+          this.reviews = response.data
+          // Calculate the average rating
+          if (this.reviews.length > 0) {
+            const totalStars = this.reviews.reduce((sum, review) => sum + review.stars, 0)
+            this.avgRating = (totalStars / this.reviews.length).toFixed(1)
+          } else {
+            this.avgRating = 0
+          }
+        })
+        .catch(err => {
+          console.error('Error fetching reviews:', err)
+        })
+    },
+
+    fetchComments(reviewId) {
+      console.log('Fetching comments for review ID:', reviewId)
+
+      Api.get(`/reviews/${reviewId}/comments`)
+        .then(response => {
+          console.log('Comments fetched from API:', response.data)
+
+          const reviewIndex = this.reviews.findIndex(review => review._id === reviewId)
+          console.log('Review Index:', reviewIndex)
+
+          if (reviewIndex !== -1) {
+            if (Array.isArray(response.data)) {
+              const updatedReview = { ...this.reviews[reviewIndex], comments: response.data }
+              this.reviews.splice(reviewIndex, 1, updatedReview)
+              console.log('Comments added to review using splice:', updatedReview)
+            } else {
+              console.error('Error: response.data is not an array:', response.data)
+            }
+          } else {
+            console.error('Error: Review not found with ID:', reviewId)
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching comments:', error)
+        })
+    },
+
+    toggleComments(reviewId) {
+      const reviewIndex = this.reviews.findIndex(review => review._id === reviewId)
+      if (reviewIndex !== -1) {
+        const review = this.reviews[reviewIndex]
+        if (!review.showComments && (!review.comments || review.comments.length === 0)) {
+          // Fetch comments only if they're not already loaded and visible
+          this.fetchComments(reviewId)
+        }
+        // Toggle the visibility of comments
+        review.showComments = !review.showComments
+        this.$set(this.reviews, reviewIndex, review) // Ensure reactivity
+      }
+    },
+
     showReviewModal() {
-      // Show the review modal
       this.isReviewModalVisible = true
     },
+
     closeReviewModal() {
-      // Close the modal
       this.isReviewModalVisible = false
     },
+
     handleReviewSubmit(reviewData) {
-      // After submitting a new review, refresh the reviews and update the average rating
       this.getReviews()
+      this.closeReviewModal()
+    },
+
+    openEditModal(review) {
+      this.currentReview = { ...review } // Copy the review to avoid direct mutations
+      this.isEditModalVisible = true // Show the edit modal
+    },
+
+    closeEditModal() {
+      this.isEditModalVisible = false
+      this.currentReview = null // Reset the current review
+    },
+
+    handleEditSubmit(updatedReviewData) {
+      Api.put(`/reviews/${this.currentReview._id}`, updatedReviewData)
+        .then(() => {
+          this.getReviews() // Refresh the reviews list after editing
+          this.closeEditModal() // Close the edit modal
+        })
+        .catch(error => {
+          console.error('Error updating review:', error)
+        })
+    },
+
+    openCommentModal(reviewId) {
+      this.currentReviewId = reviewId
+      this.isCommentModalVisible = true
+    },
+
+    closeCommentModal() {
+      this.isCommentModalVisible = false
+    },
+
+    handleCommentSubmit(commentData) {
+      const reviewIndex = this.reviews.findIndex(r => r._id === this.currentReviewId)
+      if (reviewIndex !== -1) {
+        const review = this.reviews[reviewIndex]
+        if (!review.comments) {
+          review.comments = []
+        }
+        review.comments.push(commentData)
+        this.reviews = [...this.reviews]
+      }
+      this.closeCommentModal()
     }
   },
+
   mounted() {
-    this.getAttractionDetails() // Fetch attraction details when the component is mounted
-    this.getReviews() // Fetch reviews when the component is mounted
+    this.getAttractionDetails()
+    this.getReviews()
   }
 }
 </script>
@@ -107,53 +249,52 @@ export default {
   background-color: #f6f1e3;
 }
 
-/* Attraction Details Section */
 .details-section {
   display: flex;
   flex-direction: row;
   width: 100%;
   height: auto;
-  background-color: #f6f1e3; /* Background color */
+  background-color: #f6f1e3;
   padding: 20px 0;
 }
 
 .image-container {
-  flex: 1; /* takes half the page */
-  background-color: #e0e0e0; /* placeholder background color */
-  height: 450px; /* test height XXXXXXXXXX*/
+  flex: 1;
+  background-color: #e0e0e0;
+  height: 450px;
 }
 
 .text-container {
-  flex: 1; /* takes half the page */
+  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: left; /* aligns text vertically in the center */
-  padding: 20px; /* add padding for spacing */
+  justify-content: left;
+  padding: 20px;
 }
 
 .attraction-title {
   font-size: 4em;
-  margin-bottom: 5px; /* space below the title */
+  margin-bottom: 5px;
   color: #006aa7;
   font-weight: 500;
   text-align: left;
 }
 
 .rating, .location, .description {
-  margin: 5px 0; /* space between text elements */
+  margin: 5px 0;
   color: #006aa7;
   text-align: left;
   font-size: 1.2em;
 }
 
 .write-review-button {
-  margin-top: 20px; /* space above the button */
-  padding: 10px 20px; /* padding for button */
+  margin-top: 20px;
+  padding: 10px 20px;
   background-color: #60cbe4;
   color: #f6f1e3;
   border: none;
-  border-radius: 35px; /* rounded corners */
-  cursor: pointer; /* pointer on hover */
+  border-radius: 35px;
+  cursor: pointer;
   font-weight: bold;
   width: 275px;
   height: 60px;
@@ -161,7 +302,7 @@ export default {
 }
 
 .write-review-button:hover {
-  background-color: #0056b3; /* darker shade on hover */
+  background-color: #0056b3;
 }
 
 .reviews-section {
@@ -188,11 +329,89 @@ export default {
   color: #333;
 }
 
-/* Adjust overall page styles */
+.review-buttons {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.edit-button {
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.edit-button:hover {
+  background-color: #e6e6e6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.reply-button {
+  background-color: #e7f3ff;
+  border: 1px solid #007bff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reply-button:hover {
+  background-color: #cce5ff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.comments-section {
+  margin-top: 15px;
+  padding: 10px 15px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+}
+
+.comment-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.comment-author {
+  font-weight: bold;
+  color: #006aa7;
+  font-size: 1.1em;
+}
+
+.comment-text {
+  margin-top: 5px;
+  color: #333;
+}
+
 .attraction-details-page h2 {
   font-size: 2em;
   color: #006aa7;
   margin-bottom: 20px;
 }
 
+.show-comments-button {
+  background-color: #e7f3ff;
+  border: 1px solid #007bff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.show-comments-button:hover {
+  background-color: #cce5ff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
 </style>

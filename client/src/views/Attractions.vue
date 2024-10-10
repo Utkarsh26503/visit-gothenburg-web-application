@@ -15,7 +15,7 @@
             class="attraction-box">
             <div class="attraction-content">
               <h2 class="attraction-name">{{ attraction.attractionName }}</h2>
-              <p class="attraction-rating">☆ {{ attraction.avgRating }}</p>
+              <p class="attraction-rating">☆ {{ attraction.avgRating || 'No rating yet' }}</p>
             </div>
           </router-link>
         </div>
@@ -25,19 +25,13 @@
 </template>
 
 <script>
-// Import the ReviewModal component
-
 import { Api } from '@/Api'
 
 export default {
   name: 'attractions',
   data() {
     return {
-      attractions: [], // List of attractions
-      isModalVisible: false, // Control the visibility of the review modal
-      selectedAttraction: '', // Hold the selected attraction name for the review modal
-      selectedAttractionId: '', // Hold the selected attraction ID
-      userId: '' // Store the logged-in user's ID
+      attractions: [] // List of attractions
     }
   },
   methods: {
@@ -45,6 +39,10 @@ export default {
       Api.get('/attractions')
         .then(response => {
           this.attractions = response.data // Store the data array
+          // Fetch reviews for each attraction to get avgRating
+          this.attractions.forEach(attraction => {
+            this.getReviews(attraction._id)
+          })
         })
         .catch(err => {
           console.error(err)
@@ -62,39 +60,25 @@ export default {
           console.error('Error deleting attractions:', err)
         })
     },
-
-    showReviewModal(attraction) {
-      this.selectedAttraction = attraction.attractionName // Set the selected attraction name
-      this.selectedAttractionId = attraction._id // Set the selected attraction ID
-      this.isModalVisible = true // Show the review modal
-    },
-    closeReviewModal() {
-      this.isModalVisible = false // Close the review modal
-      this.selectedAttraction = '' // Reset the selected attraction
-      this.selectedAttractionId = '' // Reset the selected attraction ID
-    },
-    submitReview(reviewData) {
-      console.log('Review Submitted:', reviewData)
-    },
-    addReviewToAttraction(reviewData) {
-      // Find the selected attraction in the local attractions list
-      const attraction = this.attractions.find(attr => attr._id === this.selectedAttractionId)
-
-      if (attraction) {
-        // Add the new review to the attraction's reviews array
-        if (!attraction.reviews) {
-          attraction.reviews = []
-        }
-        attraction.reviews.push(reviewData)
-
-        // Optionally, update the average rating locally (if avgRating is used)
-        const totalStars = attraction.reviews.reduce((sum, review) => sum + review.stars, 0)
-        attraction.avgRating = totalStars / attraction.reviews.length
-
-        console.log('Attraction updated with new review:', attraction)
-      } else {
-        console.error('Attraction not found in the local state.')
-      }
+    getReviews(attractionId) {
+      Api.get(`/attractions/${attractionId}/reviews`)
+        .then(response => {
+          const reviews = response.data
+          // Find the corresponding attraction
+          const attraction = this.attractions.find(attraction => attraction._id === attractionId)
+          if (attraction) {
+            // Calculate the average rating
+            if (reviews.length > 0) {
+              const totalStars = reviews.reduce((sum, review) => sum + review.stars, 0)
+              attraction.avgRating = (totalStars / reviews.length).toFixed(1)
+            } else {
+              attraction.avgRating = 'No rating yet'
+            }
+          }
+        })
+        .catch(err => {
+          console.error('Error fetching reviews:', err)
+        })
     }
   },
   mounted() {
@@ -152,7 +136,7 @@ export default {
 
   .attraction-box {
     background-color: #006aa7; /* blue background, same as palette */
-    color: white; /* text colr */
+    color: white; /* text color */
     padding: 20px; /* padding inside box */
     text-align: center; /* center text */
     width: 100%; /* full width of box */
@@ -160,16 +144,16 @@ export default {
     display: flex; /* flexbox to center content */
     flex-direction: column; /* stack content vertically */
     justify-content: center; /* center vertically */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* add shadow bcuz slay */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* add shadow */
     transition: transform 0.2s; /* transition for hover effect */
   }
 
   .attraction-box:hover {
-    transform: scale(1.05); /* hover effect yass */
+    transform: scale(1.05); /* hover effect */
   }
 
   .attraction-content {
-    flex-grow: 1; /* just allows the content to grow */
+    flex-grow: 1; /* allows the content to grow */
   }
 
   .attraction-name {
