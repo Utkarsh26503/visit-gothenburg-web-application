@@ -4,6 +4,7 @@
       <div class="header-container">
         <button id="del-all-button" @click="deleteAllAttractions"> Delete All Attractions </button>
         <h1 class="attractions-title">Attractions</h1>
+        <button id="create-attraction-button"> Create New Attraction </button>
       </div>
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
@@ -115,6 +116,17 @@ export default {
     border: none;
     padding: 10px;
     margin-left: 20px;
+    border-radius: 10px;
+  }
+
+  #create-attraction-button {
+    position: absolute;
+    right: 0;
+    background-color: #006aa7;
+    color: #f6f1e3;
+    border: none;
+    padding: 10px;
+    margin-right: 20px;
     border-radius: 10px;
   }
 
