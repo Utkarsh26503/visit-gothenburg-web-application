@@ -14,7 +14,7 @@ const routes = [
   { path: '/login', name: 'login', component: Login },
   { path: '/signup', name: 'signup', component: SignUp },
   { path: '/user', name: 'user', component: User },
-  { path: '/admin', name: 'admin', component: Admin }
+  { path: '/admin', name: 'admin', component: Admin },
   { path: '/attraction/:id', name: 'attraction-details', component: AttractionDetails }
 ]
 
