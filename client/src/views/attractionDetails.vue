@@ -30,6 +30,11 @@
 
             <!-- Reply Button -->
             <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
+
+            <!-- Show Comments Button -->
+            <button @click="fetchComments(review._id)" class="show-comments-button">
+              👁️ Show Comments
+            </button>
           </div>
 
           <!-- Comments Section -->
@@ -112,6 +117,7 @@ export default {
           console.error('Error fetching attraction details:', err)
         })
     },
+
     getReviews() {
       const attractionId = this.$route.params.id
       Api.get(`/attractions/${attractionId}/reviews`)
@@ -129,28 +135,59 @@ export default {
           console.error('Error fetching reviews:', err)
         })
     },
+
+    fetchComments(reviewId) {
+      console.log('Fetching comments for review ID:', reviewId)
+
+      Api.get(`/reviews/${reviewId}/comments`)
+        .then(response => {
+          console.log('Comments fetched from API:', response.data)
+
+          const reviewIndex = this.reviews.findIndex(review => review._id === reviewId)
+          console.log('Review Index:', reviewIndex)
+
+          if (reviewIndex !== -1) {
+            if (Array.isArray(response.data)) {
+              // Use splice to replace the review object with a new one containing updated comments
+              const updatedReview = { ...this.reviews[reviewIndex], comments: response.data }
+              this.reviews.splice(reviewIndex, 1, updatedReview)
+              console.log('Comments added to review using splice:', updatedReview)
+            } else {
+              console.error('Error: response.data is not an array:', response.data)
+            }
+          } else {
+            console.error('Error: Review not found with ID:', reviewId)
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching comments:', error)
+        })
+    },
+
     showReviewModal() {
       this.isReviewModalVisible = true
     },
+
     closeReviewModal() {
       this.isReviewModalVisible = false
     },
+
     handleReviewSubmit(reviewData) {
       this.getReviews()
       this.closeReviewModal()
     },
 
-    // Open the modal for editing a review
     openEditModal(review) {
       this.currentReview = { ...review } // Copy the review to avoid direct mutations
       this.isEditModalVisible = true // Show the edit modal
     },
+
     closeEditModal() {
       this.isEditModalVisible = false
       this.currentReview = null // Reset the current review
     },
+
     handleEditSubmit(updatedReviewData) {
-      // Send a PUT request to update the review
       Api.put(`/reviews/${this.currentReview._id}`, updatedReviewData)
         .then(() => {
           this.getReviews() // Refresh the reviews list after editing
@@ -161,30 +198,29 @@ export default {
         })
     },
 
-    // Open the modal for adding a comment to a review
     openCommentModal(reviewId) {
       this.currentReviewId = reviewId
       this.isCommentModalVisible = true
     },
+
     closeCommentModal() {
       this.isCommentModalVisible = false
     },
-    handleCommentSubmit(commentData) {
-      // Find the review and add the comment to it
-      const updatedReviews = [...this.reviews]
-      const reviewIndex = updatedReviews.findIndex(r => r._id === this.currentReviewId)
 
+    handleCommentSubmit(commentData) {
+      const reviewIndex = this.reviews.findIndex(r => r._id === this.currentReviewId)
       if (reviewIndex !== -1) {
-        const review = updatedReviews[reviewIndex]
+        const review = this.reviews[reviewIndex]
         if (!review.comments) {
           review.comments = []
         }
         review.comments.push(commentData)
-        this.reviews = updatedReviews // Update the reviews array with the new comment
+        this.reviews = [...this.reviews]
       }
       this.closeCommentModal()
     }
   },
+
   mounted() {
     this.getAttractionDetails()
     this.getReviews()
@@ -199,7 +235,6 @@ export default {
   background-color: #f6f1e3;
 }
 
-/* Attraction Details Section */
 .details-section {
   display: flex;
   flex-direction: row;
@@ -338,5 +373,20 @@ export default {
   font-size: 2em;
   color: #006aa7;
   margin-bottom: 20px;
+}
+
+.show-comments-button {
+  background-color: #e7f3ff;
+  border: 1px solid #007bff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.show-comments-button:hover {
+  background-color: #cce5ff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 </style>
