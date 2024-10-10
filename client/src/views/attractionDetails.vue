@@ -41,7 +41,9 @@
           <div class="comments-section" v-if="review.comments && review.comments.length">
             <h3>Comments:</h3>
             <div v-for="(comment, commentIndex) in review.comments" :key="commentIndex" class="comment-item">
-              <p class="comment-author">{{ comment.author.username }}:</p>
+              <div class="comment-header">
+                <p class="comment-author">{{ comment.author.username }}</p>
+              </div>
               <p class="comment-text">{{ comment.reply }}</p>
             </div>
           </div>
@@ -352,16 +354,27 @@ export default {
 }
 
 .comments-section {
-  margin-top: 10px;
+  margin-top: 15px;
+  padding: 10px 15px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
 }
 
 .comment-item {
-  margin-left: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .comment-author {
   font-weight: bold;
   color: #006aa7;
+  font-size: 1.1em;
 }
 
 .comment-text {
