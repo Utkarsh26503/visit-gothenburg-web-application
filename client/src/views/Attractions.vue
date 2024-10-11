@@ -2,10 +2,20 @@
   <div class="attractions-page">
     <b-container fluid>
       <div class="header-container">
-        <button id="del-all-button" @click="deleteAllAttractions"> Delete All Attractions </button>
+        <!-- Conditionally render the buttons if the user is Admin -->
+        <button
+          v-if="isAdmin"
+          id="del-all-button"
+          @click="deleteAllAttractions"> Delete All Attractions
+        </button>
         <h1 class="attractions-title">Attractions</h1>
-        <button id="create-attraction-button" @click="showCreateModal = true"> Create New Attraction </button>
+        <button
+          v-if="isAdmin"
+          id="create-attraction-button"
+          @click="showCreateModal = true"> Create New Attraction
+        </button>
       </div>
+
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <div class="attraction-boxes">
@@ -23,6 +33,7 @@
       </div>
     </b-container>
 
+    <!-- Modal for creating a new attraction (visible only for admin) -->
     <b-modal v-model="showCreateModal" title="Create New Attraction" hide-footer>
       <form @submit.prevent="createAttraction">
         <div class="form-group">
@@ -60,7 +71,8 @@ export default {
         name: '',
         description: '',
         location: ''
-      }
+      },
+      isAdmin: false // Tracks whether the logged-in user is admin
     }
   },
   methods: {
@@ -78,7 +90,6 @@ export default {
         })
     },
 
-    // Delete all attractions
     deleteAllAttractions() {
       Api.delete('/attractions')
         .then(() => {
@@ -90,28 +101,6 @@ export default {
         })
     },
 
-    getReviews(attractionId) {
-      Api.get(`/attractions/${attractionId}/reviews`)
-        .then(response => {
-          const reviews = response.data
-          // Find the corresponding attraction
-          const attraction = this.attractions.find(attraction => attraction._id === attractionId)
-          if (attraction) {
-            // Calculate the average rating
-            if (reviews.length > 0) {
-              const totalStars = reviews.reduce((sum, review) => sum + review.stars, 0)
-              attraction.avgRating = (totalStars / reviews.length).toFixed(1)
-            } else {
-              attraction.avgRating = 'No rating yet'
-            }
-          }
-        })
-        .catch(err => {
-          console.error('Error fetching reviews:', err)
-        })
-    },
-
-    // Create a new attraction
     createAttraction() {
       Api.post('/attractions', {
         attractionName: this.newAttraction.name,
@@ -126,10 +115,37 @@ export default {
         .catch(err => {
           console.error('Error creating attraction:', err)
         })
+    },
+
+    getReviews(attractionId) {
+      Api.get(`/attractions/${attractionId}/reviews`)
+        .then(response => {
+          const reviews = response.data
+          const attraction = this.attractions.find(attraction => attraction._id === attractionId)
+          if (attraction) {
+            if (reviews.length > 0) {
+              const totalStars = reviews.reduce((sum, review) => sum + review.stars, 0)
+              attraction.avgRating = (totalStars / reviews.length).toFixed(1)
+            } else {
+              attraction.avgRating = 'No rating yet'
+            }
+          }
+        })
+        .catch(err => {
+          console.error('Error fetching reviews:', err)
+        })
+    },
+
+    checkIfAdmin() { // Checks if logged in User is Admin
+      const user = JSON.parse(localStorage.getItem('user'))
+      if (user && user.username === 'Admin') {
+        this.isAdmin = true
+      }
     }
   },
   mounted() {
     this.getAttractions() // Fetch attractions when the component is mounted
+    this.checkIfAdmin() // Check if the user is an admin on mount
   }
 }
 </script>
