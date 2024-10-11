@@ -1,9 +1,13 @@
 <template>
   <div class="homeBody">
     <b-container fluid>
-      <div>
-        <div class="homeText">Visit Gothenburg</div>
-        <router-link :to="{ path: '/attractions' }"><button class="discoverButton">Discover The City</button></router-link>
+      <div class="row justify-content-center align-items-center" style="height: 100vh;">
+        <div class="col-12 text-center">
+          <div class="homeText">Visit Gothenburg</div>
+          <router-link :to="{ path: '/attractions' }">
+            <button class="discoverButton">Discover The City</button>
+          </router-link>
+        </div>
       </div>
     </b-container>
   </div>
@@ -44,6 +48,11 @@ export default {
 </script>
 
 <style>
+
+body {
+  overflow-x: hidden;
+}
+
 .btn_message {
   margin-bottom: 1em;
 }
@@ -51,12 +60,11 @@ export default {
 .homeBody {
   background-image:url("@/assets/test.png");
   width: 100vw;
-  height: 88vh;
+  height: 100vh;
   background-repeat: no-repeat;
-  background-size:100% 100%;
+  background-size: cover;
   display: flex;
-  padding: auto;
-  padding-top: 28vh;
+  padding: 0;
 }
 
 .homeText{
@@ -78,13 +86,27 @@ export default {
   border:none;
   border-radius: 30px;
   margin-top: 2vh;
-  padding: 10px;
-  padding-left:3vw ;
-  padding-right: 3vw ;
+  padding: 10px 3vw;
 }
 
 .discoverButton:active{
   background-color:#025286;
+}
+
+/* Media Queries for responsiveness */
+@media (max-width: 768px) {
+  .homeText {
+    font-size: 3em; /* Smaller size for smaller screens */
+  }
+
+  .discoverButton {
+    font-size: 1em; /* Smaller button size for smaller screens */
+    padding: 8px 2vw; /* Adjusted padding */
+  }
+}
+
+.discoverButton:active {
+  background-color: #025286;
 }
 
 </style>

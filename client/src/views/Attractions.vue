@@ -256,6 +256,8 @@ export default {
 
   .attraction-box:hover {
     transform: scale(1.05); /* hover effect */
+    text-decoration: none;
+    color: white;
   }
 
   .attraction-content {
