@@ -11,6 +11,7 @@
         <p class="rating">☆ {{ avgRating }}</p>
         <p class="description">{{ attraction.description }}</p>
         <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
+        <button class="delete-attraction-button" @click="deleteAttraction"> DELETE ATTRACTION </button>
       </div>
     </div>
 
@@ -183,6 +184,21 @@ export default {
       this.isReviewModalVisible = true
     },
 
+    async deleteAttraction() {
+      const attractionId = this.$route.params.id
+      try {
+        const confirmed = confirm('Are you sure you want to delete this attraction?')
+        if (confirmed) {
+          await Api.delete(`/attractions/${attractionId}`)
+          alert('Attraction successfully deleted.')
+          this.$router.push('/Attractions') // Redirect to attractions page
+        }
+      } catch (error) {
+        console.error('Error deleting attraction:', error)
+        alert('An error occurred while deleting the attraction.')
+      }
+    },
+
     closeReviewModal() {
       this.isReviewModalVisible = false
     },
@@ -299,6 +315,20 @@ export default {
   width: 275px;
   height: 60px;
   font-size: 1.5em;
+}
+
+.delete-attraction-button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background-color: #b12f2f;
+  color: #f6f1e3;
+  border: none;
+  border-radius: 35px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 275px;
+  height: 60px;
+  font-size: 1.3em;
 }
 
 .write-review-button:hover {
