@@ -3,7 +3,7 @@
     <b-container fluid>
       <div>
         <div class="homeText">Visit Gothenburg</div>
-        <button class="discoverButton">Discover The City</button>
+        <router-link :to="{ path: '/attractions' }"><button class="discoverButton">Discover The City</button></router-link>
       </div>
     </b-container>
   </div>
@@ -49,7 +49,7 @@ export default {
 }
 
 .homeBody {
-  background-image:url("@/assets/Gothenburg.png");
+  background-image:url("@/assets/test.png");
   width: 100vw;
   height: 88vh;
   background-repeat: no-repeat;
@@ -60,18 +60,18 @@ export default {
 }
 
 .homeText{
-  font-size:4em;
-  font-family:Verdana, Geneva, Tahoma, sans-serif ;
+  font-size:5em;
+  font-family: georgia;
+  text-shadow: 2px 2px 8px #025286 ;
   font-weight: bold;
   color:white;
-  text-shadow: -1.2px -1.2px black, 1.2px 1.2px black;;
   position: relative;
   align-self: center;
 }
 
 .discoverButton{
   font-size:1.2em;
-  font-family:Verdana, Geneva, Tahoma, sans-serif ;
+  font-family: arial;
   font-weight: bold;
   color:white;
   background-color:#0060A2;

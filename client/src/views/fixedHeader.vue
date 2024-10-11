@@ -61,7 +61,7 @@ export default {
     border: none;
     color: #0060A2;
     font-size:1.3em;
-    font-family:Verdana, Geneva, Tahoma, sans-serif ;
+    font-family: arial;
     font-weight: bold;
     background-color: transparent;
 }
