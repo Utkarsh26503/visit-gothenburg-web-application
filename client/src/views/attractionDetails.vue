@@ -11,7 +11,10 @@
         <p class="rating">☆ {{ avgRating }}</p>
         <p class="description">{{ attraction.description }}</p>
         <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
-        <button class="delete-attraction-button" @click="deleteAttraction"> DELETE ATTRACTION </button>
+
+        <!-- Conditionally render the delete button only for admin -->
+        <button
+          class="delete-attraction-button" v-if="isAdmin" @click="deleteAttraction"> DELETE ATTRACTION </button>
       </div>
     </div>
 
@@ -106,7 +109,8 @@ export default {
       isEditModalVisible: false, // Modal visibility for editing reviews
       isCommentModalVisible: false, // Modal visibility for adding comments
       currentReview: null, // To store the review currently being edited
-      currentReviewId: null // To store the review ID for which a comment is being added
+      currentReviewId: null, // To store the review ID for which a comment is being added
+      isAdmin: false // To check if the user is an admin
     }
   },
   methods: {
@@ -126,7 +130,6 @@ export default {
       Api.get(`/attractions/${attractionId}/reviews`)
         .then(response => {
           this.reviews = response.data
-          // Calculate the average rating
           if (this.reviews.length > 0) {
             const totalStars = this.reviews.reduce((sum, review) => sum + review.stars, 0)
             this.avgRating = (totalStars / this.reviews.length).toFixed(1)
@@ -137,6 +140,28 @@ export default {
         .catch(err => {
           console.error('Error fetching reviews:', err)
         })
+    },
+
+    checkIfAdmin() {
+      const user = JSON.parse(localStorage.getItem('user')) // Check if the user is Admin
+      if (user && user.username === 'Admin') {
+        this.isAdmin = true
+      }
+    },
+
+    async deleteAttraction() {
+      const attractionId = this.$route.params.id
+      try {
+        const confirmed = confirm('Are you sure you want to delete this attraction?')
+        if (confirmed) {
+          await Api.delete(`/attractions/${attractionId}`)
+          alert('Attraction successfully deleted.')
+          this.$router.push('/Attractions') // Redirect to attractions page
+        }
+      } catch (error) {
+        console.error('Error deleting attraction:', error)
+        alert('An error occurred while deleting the attraction.')
+      }
     },
 
     fetchComments(reviewId) {
@@ -182,21 +207,6 @@ export default {
 
     showReviewModal() {
       this.isReviewModalVisible = true
-    },
-
-    async deleteAttraction() {
-      const attractionId = this.$route.params.id
-      try {
-        const confirmed = confirm('Are you sure you want to delete this attraction?')
-        if (confirmed) {
-          await Api.delete(`/attractions/${attractionId}`)
-          alert('Attraction successfully deleted.')
-          this.$router.push('/Attractions') // Redirect to attractions page
-        }
-      } catch (error) {
-        console.error('Error deleting attraction:', error)
-        alert('An error occurred while deleting the attraction.')
-      }
     },
 
     closeReviewModal() {
@@ -255,6 +265,7 @@ export default {
   mounted() {
     this.getAttractionDetails()
     this.getReviews()
+    this.checkIfAdmin() // Check if the user is Admin
   }
 }
 </script>
