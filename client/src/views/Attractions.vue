@@ -4,6 +4,7 @@
       <div class="header-container">
         <button id="del-all-button" @click="deleteAllAttractions"> Delete All Attractions </button>
         <h1 class="attractions-title">Attractions</h1>
+        <button id="create-attraction-button" @click="showCreateModal = true"> Create New Attraction </button>
       </div>
       <div class="attractions-list">
         <p v-if="attractions.length === 0">No attractions available.</p>
@@ -21,6 +22,28 @@
         </div>
       </div>
     </b-container>
+
+    <b-modal v-model="showCreateModal" title="Create New Attraction" hide-footer>
+      <form @submit.prevent="createAttraction">
+        <div class="form-group">
+          <label for="name">Attraction Name</label>
+          <input type="text" v-model="newAttraction.name" id="name" required class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea v-model="newAttraction.description" id="description" required class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input type="text" v-model="newAttraction.location" id="location" required class="form-control" />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary">Create Attraction</button>
+          <button type="button" class="btn btn-secondary" @click="showCreateModal = false">Cancel</button>
+        </div>
+      </form>
+    </b-modal>
+
   </div>
 </template>
 
@@ -31,7 +54,13 @@ export default {
   name: 'attractions',
   data() {
     return {
-      attractions: [] // List of attractions
+      attractions: [], // List of attractions
+      showCreateModal: false, // Controls the visibility of the create modal
+      newAttraction: {
+        name: '',
+        description: '',
+        location: ''
+      }
     }
   },
   methods: {
@@ -60,6 +89,7 @@ export default {
           console.error('Error deleting attractions:', err)
         })
     },
+
     getReviews(attractionId) {
       Api.get(`/attractions/${attractionId}/reviews`)
         .then(response => {
@@ -78,6 +108,23 @@ export default {
         })
         .catch(err => {
           console.error('Error fetching reviews:', err)
+        })
+    },
+
+    // Create a new attraction
+    createAttraction() {
+      Api.post('/attractions', {
+        attractionName: this.newAttraction.name,
+        description: this.newAttraction.description,
+        location: this.newAttraction.location
+      })
+        .then(() => {
+          this.getAttractions() // Refresh the list after creating
+          this.showCreateModal = false // Hide the modal
+          this.newAttraction = { name: '', description: '', location: '' } // Reset the form
+        })
+        .catch(err => {
+          console.error('Error creating attraction:', err)
         })
     }
   },
@@ -118,6 +165,37 @@ export default {
     border-radius: 10px;
   }
 
+  #create-attraction-button {
+    position: absolute;
+    right: 0;
+    background-color: #006aa7;
+    color: #f6f1e3;
+    border: none;
+    padding: 10px;
+    margin-right: 20px;
+    border-radius: 10px;
+  }
+
+  .form-group {
+    margin-bottom: 20px; /* Adds vertical space between form groups */
+    padding: 5px;       /* Adds padding inside each form group */
+    color:#006aa7;
+    font-weight: 600;
+  }
+
+  /* Add space between the Create and Cancel buttons inside the modal */
+  .modal-body .btn + .btn {
+      margin-left: 15px; /* Adds space between the buttons */
+  }
+
+  .modal-body {
+    background-color: #f6f1e3; /* Beige background */
+  }
+
+  .modal-footer .btn-primary {
+    margin-right: 15px; /* Adds space between the buttons */
+  }
+
   .attractions-list {
     display: flex; /* flexbox for layout */
     flex-direction: column; /* align items in column */
@@ -135,17 +213,29 @@ export default {
   }
 
   .attraction-box {
-    background-color: #006aa7; /* blue background, same as palette */
+    background-color: #006aa7; /* blue background */
     color: white; /* text color */
     padding: 20px; /* padding inside box */
-    text-align: center; /* center text */
     width: 100%; /* full width of box */
     height: 275px; /* fixed height for boxes */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* shadow */
+    transition: transform 0.2s; /* hover effect */
     display: flex; /* flexbox to center content */
     flex-direction: column; /* stack content vertically */
     justify-content: center; /* center vertically */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* add shadow */
-    transition: transform 0.2s; /* transition for hover effect */
+    align-items: center; /* center horizontally */
+    text-align: center; /* ensure text is centered */
+    text-decoration: none;
+  }
+
+  .attraction-content {
+    display: flex; /* flexbox to center text */
+    flex-direction: column; /* stack content vertically */
+    justify-content: center; /* vertically center content */
+    align-items: center; /* horizontally center content */
+    width: 100%; /* make sure content takes up full width */
+    height: 100%; /* make sure content takes up full height */
+    text-align: center; /* ensure text is centered */
   }
 
   .attraction-box:hover {
