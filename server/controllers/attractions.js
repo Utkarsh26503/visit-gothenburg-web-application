@@ -94,6 +94,11 @@ router.patch('/api/attractions/:attractionId', async (req, res) => {
 router.put('/api/attractions/:attractionID', async (req, res) => {
     try {
         const attractionID = req.params.attractionID;
+        if(!req.body.attractionName){}
+        if(!req.body.location){}
+        if(!req.body.description){}
+        if(!req.body.avgRating){}
+        if(!req.body.reviews){}
 
         // Find the attraction by ID and update it with the new data
         const updatedAttraction = await Attraction.findByIdAndUpdate(
