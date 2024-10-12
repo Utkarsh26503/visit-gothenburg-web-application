@@ -48,7 +48,7 @@ export default {
         // Send a PATCH request to edit user information
         const response = await Api.patch(`/users/${this.username}`, userData)
         // Handle success
-        if (response.status === 201) {
+        if (response.status === 200) {
           localStorage.setItem('user', userData)
           alert('information updated')
         }
@@ -70,7 +70,7 @@ export default {
       try {
         if (confirm('Are you sure you want to delete your account?')) {
           const response = await Api.delete(`/users/${this.username}`)
-          if (response.status === 201) {
+          if (response.status === 200) {
             localStorage.removeItem('user')
             this.$router.push('/')
           }

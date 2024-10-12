@@ -292,20 +292,35 @@ export default {
 
     updateAttraction() {
       const attractionId = this.$route.params.id
-      Api.put(`/attractions/${attractionId}`, {
-        attractionName: this.updateName,
-        location: this.updateLocation,
-        description: this.updateDescription,
-        avgRating: this.avgRating,
-        reviews: this.reviews
-      })
-        .then(() => {
-          this.showUpdateModal = false // Hide the modal
+      const attraction = JSON.stringify(this.attraction)
+      const attractionText = JSON.parse(attraction)
+      const name = JSON.parse(JSON.stringify(this.updateName))
+      const place = JSON.parse(JSON.stringify(this.updateLocation))
+      const desc = JSON.parse(JSON.stringify(this.updateDescription))
+
+      if (name === attractionText.attractionName && place === attractionText.location && !(desc === attractionText.description)) {
+        Api.patch(`/attractions/${attractionId}`, this.updateDescription).then(() => {
+          this.showUpdateModal = false
           this.getAttractionDetails()
+        }).catch(err => {
+          console.error('Error updating description:', err)
         })
-        .catch(err => {
-          console.error('Error creating attraction:', err)
+      } else {
+        Api.put(`/attractions/${attractionId}`, {
+          attractionName: this.updateName,
+          location: this.updateLocation,
+          description: this.updateDescription,
+          avgRating: this.avgRating,
+          reviews: this.reviews
         })
+          .then(() => {
+            this.showUpdateModal = false // Hide the modal
+            this.getAttractionDetails()
+          })
+          .catch(err => {
+            console.error('Error updating attraction:', err)
+          })
+      }
     }
   },
 

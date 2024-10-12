@@ -94,11 +94,11 @@ router.patch('/api/attractions/:attractionId', async (req, res) => {
 router.put('/api/attractions/:attractionID', async (req, res) => {
     try {
         const attractionID = req.params.attractionID;
-        if(!req.body.attractionName){}
-        if(!req.body.location){}
-        if(!req.body.description){}
-        if(!req.body.avgRating){}
-        if(!req.body.reviews){}
+        if(!req.body.attractionName){ return res.status(400).send({ message: "Attraction name missing" });}
+        if(!req.body.location){ return res.status(400).send({ message: "Attraction location missing" });}
+        if(!req.body.description){ return res.status(400).send({ message: "Attraction description missing" });}
+        if(!req.body.avgRating){  return res.status(400).send({ message: "Attraction rating missing" });}
+        if(!req.body.reviews){  return res.status(400).send({ message: "Attraction reviews missing" });}
 
         // Find the attraction by ID and update it with the new data
         const updatedAttraction = await Attraction.findByIdAndUpdate(
