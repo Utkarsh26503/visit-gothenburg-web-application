@@ -1,9 +1,9 @@
 {
 	"info": {
-		"_postman_id": "c8a3adee-d52b-4a0d-8e2e-c96bc94cdb96",
+		"_postman_id": "2e80d0bd-c234-4f9a-8303-1029045fc595",
 		"name": "Testing",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "38097008"
+		"_exporter_id": "32753675"
 	},
 	"item": [
 		{
@@ -13,7 +13,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"username\": \"user1\",\r\n    \"email\": \"email1\",\r\n    \"password\": \"password1\",\r\n    \"isAdmin\": \"false\"\r\n}\r\n\r\n",
+					"raw": "{\r\n    \"username\": \"user2\",\r\n    \"email\": \"email2\",\r\n    \"password\": \"password2\",\r\n    \"isAdmin\": \"false\"\r\n}\r\n\r\n",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -30,6 +30,37 @@
 					"path": [
 						"api",
 						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Post Comments",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"reply\" : \"Test comment\",\r\n    \"author\" : \"670ade8aa2a0c8e628361fe7\"\r\n}\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/reviews/670adfbbf44aefb0c8974483/comments",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"reviews",
+						"670adfbbf44aefb0c8974483",
+						"comments"
 					]
 				}
 			},
@@ -199,21 +230,34 @@
 			"response": []
 		},
 		{
-			"name": "CreateReview",
+			"name": "Get all comments of a review",
 			"request": {
-				"method": "POST",
+				"method": "GET",
 				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"text\": \"This attraction was fantastic, great views and atmosphere! test 1\",\r\n  \"stars\": 5,\r\n  \"attractions\": \"66f6a9d7fe99eff52713e80c\"\r\n}\r\n\r\n",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
 				"url": {
-					"raw": "http://localhost:3000/api/users/66f6a98efe99eff52713e808/reviews",
+					"raw": "http://localhost:3000/api/reviews/670adfbbf44aefb0c8974483/comments",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"reviews",
+						"670adfbbf44aefb0c8974483",
+						"comments"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get all reviews of an author",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/users/670ade8aa2a0c8e628361fe7/reviews",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -222,7 +266,83 @@
 					"path": [
 						"api",
 						"users",
-						"66f6a98efe99eff52713e808",
+						"670ade8aa2a0c8e628361fe7",
+						"reviews"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get all reviews of an attraction",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/attractions/670adec6a2a0c8e628361ff0/reviews",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"attractions",
+						"670adec6a2a0c8e628361ff0",
+						"reviews"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get specific review of author",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/users/670ade8aa2a0c8e628361fe7/reviews/670adfbbf44aefb0c8974483",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"users",
+						"670ade8aa2a0c8e628361fe7",
+						"reviews",
+						"670adfbbf44aefb0c8974483"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "CreateReview",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"text\": \"This attraction was fantastic, great views and atmosphere! test 1\",\r\n  \"stars\": 4,\r\n  \"attractions\": \"670adec6a2a0c8e628361ff0\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/users/670ade8aa2a0c8e628361fe7/reviews",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"users",
+						"670ade8aa2a0c8e628361fe7",
 						"reviews"
 					]
 				}
@@ -350,6 +470,38 @@
 			"response": []
 		},
 		{
+			"name": "Patch Comment",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"reply\": \"New Reply 123\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/reviews/670adfbbf44aefb0c8974483/comments/670ae22fb08d36ca3668ccfe",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"reviews",
+						"670adfbbf44aefb0c8974483",
+						"comments",
+						"670ae22fb08d36ca3668ccfe"
+					]
+				}
+			},
+			"response": []
+		},
+		{
 			"name": "DeleteSpecificUser",
 			"request": {
 				"method": "DELETE",
@@ -386,6 +538,52 @@
 						"api",
 						"attractions",
 						"66f6a9d7fe99eff52713e80c"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete specific review",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/users/670ade8aa2a0c8e628361fe7/reviews/670ae3a8b08d36ca3668cd07",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"users",
+						"670ade8aa2a0c8e628361fe7",
+						"reviews",
+						"670ae3a8b08d36ca3668cd07"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete specific comment",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/reviews/670adfbbf44aefb0c8974483/comments/670ae22fb08d36ca3668ccfe",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"reviews",
+						"670adfbbf44aefb0c8974483",
+						"comments",
+						"670ae22fb08d36ca3668ccfe"
 					]
 				}
 			},
