@@ -60,7 +60,6 @@ export default {
   },
   mounted() {
     this.initializeReview() // Initialize the review (set fields for editing if applicable)
-    this.getUsers() // Fetch the users when the component is mounted
   },
   methods: {
     initializeReview() {
@@ -85,12 +84,20 @@ export default {
       this.resetForm()
     },
     submitReview() {
+      // Check if the user is logged in
+      const loggedInUser = JSON.parse(localStorage.getItem('user'))
+      if (!loggedInUser) {
+        alert('Please log in to submit a review.')
+        return
+      }
+
       // Ensure review text is provided and a rating is selected
       if (this.reviewText.trim() && this.rating > 0) {
         const requestData = {
           text: this.reviewText, // Review content
           stars: this.rating, // Review rating
-          attractions: this.attractionId // Attraction ID
+          attractions: this.attractionId, // Attraction ID
+          userId: loggedInUser._id // Use logged-in user's ID
         }
 
         if (this.isEditing && this.review) {
@@ -107,7 +114,7 @@ export default {
             })
         } else {
           // If creating a new review, send a POST request
-          Api.post(`/users/${this.userId}/reviews`, requestData)
+          Api.post(`/users/${loggedInUser._id}/reviews`, requestData)
             .then((response) => {
               console.log('Review posted successfully:', response.data)
               this.$emit('submit-review', response.data) // Emit the event with new review data
@@ -126,22 +133,6 @@ export default {
       // Reset the modal fields
       this.rating = 0
       this.reviewText = ''
-    },
-    getUsers() {
-      // API call to fetch the list of users (optional based on your use case)
-      Api.get('/users')
-        .then(response => {
-          this.users = response.data // Store the fetched users in the users array
-
-          // Set userId to the first user's ID if no user is selected
-          if (this.users.length && !this.selectedUserId) {
-            this.userId = this.users[0]._id
-          }
-        })
-        .catch(error => {
-          this.users = []
-          console.log('Error fetching users:', error)
-        })
     }
   },
   watch: {
