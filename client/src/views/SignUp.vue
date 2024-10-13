@@ -45,8 +45,8 @@ export default {
         const response = await Api.post('/users', userData)
         // Handle success
         if (response.status === 201) {
-          const user = JSON.stringify(userData)
-          localStorage.setItem('user', user)
+          userData._id = response.data._id
+          localStorage.setItem('user', JSON.stringify(userData))
           this.$router.push('/')
         }
       } catch (error) {
