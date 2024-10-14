@@ -1,27 +1,37 @@
 <template>
-    <div class="accountPage">
-        <div class="left">
-            <div class="leftView userView">
-                <h1 class="formHead"> My Page </h1>
-                <form class="formView" v-on:submit.prevent="patchUser">
-                    <label for="username"><b>Username</b></label>
-                    <input id="name" type="text" placeholder="Username" name="username" class="accountForm" v-model="username" readonly>
-                    <label for="email"><b>Email</b></label>
-                    <input type="email" placeholder="Email" name="email" class="accountForm" v-model="email" required>
-                    <label for="password"><b>Password</b></label>
-                    <input type="password" placeholder="Password" name="password" class="accountForm" v-model="password" required>
-                    <button class="formButtons accountButtons" type="submit">Update Account</button>
-                </form>
-                <button class="formButtons accountButtons" v-on:click="deleteUser"> Delete Account </button>
-                <button class="formButtons accountButtons" v-on:click="signOut"> Sign Out </button>
-            </div>
-        </div>
-        <div class="right">
-            <div class="rightView userView">
-                <h1 class="formHead"> My Reviews </h1>
-            </div>
-        </div>
-    </div>
+  <div class="accountPage">
+      <div class="left">
+          <div class="leftView userView">
+              <h1 class="formHead"> My Page </h1>
+              <form class="formView" v-on:submit.prevent="patchUser">
+                  <label for="username"><b>Username</b></label>
+                  <input id="name" type="text" placeholder="Username" name="username" class="accountForm" v-model="username" readonly>
+                  <label for="email"><b>Email</b></label>
+                  <input type="email" placeholder="Email" name="email" class="accountForm" v-model="email" required>
+                  <label for="password"><b>Password</b></label>
+                  <input type="password" placeholder="Password" name="password" class="accountForm" v-model="password" required>
+                  <button class="formButtons accountButtons" type="submit">Update Account</button>
+              </form>
+              <button class="formButtons accountButtons" v-on:click="deleteUser"> Delete Account </button>
+              <button class="formButtons accountButtons" v-on:click="signOut"> Sign Out </button>
+          </div>
+      </div>
+      <div class="right">
+          <div class="rightView userView">
+              <h1 class="formHead"> My Reviews </h1>
+              <button class="formButtons accountButtons" v-on:click="getUserReviews"> Get My Reviews </button>
+              <div v-if="reviews.length > 0">
+                  <div v-for="review in reviews" :key="review._id" class="review">
+                      <p><strong>Rating:</strong> {{ review.stars }}</p>
+                      <p><strong>Review:</strong> {{ review.text }}</p>
+                  </div>
+              </div>
+              <div v-else>
+                  <p>No reviews found. Click "Get My Reviews" to retrieve your reviews.</p>
+              </div>
+          </div>
+      </div>
+  </div>
 </template>
 
 <script>
@@ -34,7 +44,8 @@ export default {
     return {
       username: JSON.parse(localStorage.getItem('user')).username,
       email: JSON.parse(localStorage.getItem('user')).email,
-      password: JSON.parse(localStorage.getItem('user')).password
+      password: JSON.parse(localStorage.getItem('user')).password,
+      reviews: [] // Initialize empty array to store user reviews
     }
   },
   methods: {
@@ -49,7 +60,7 @@ export default {
         const response = await Api.patch(`/users/${this.username}`, userData)
         // Handle success
         if (response.status === 201) {
-          localStorage.setItem('user', userData)
+          localStorage.setItem('user', JSON.stringify({ username: this.username, email: this.email, password: this.password }))
           alert('information updated')
         }
       } catch (error) {
@@ -80,6 +91,16 @@ export default {
         console.error('Error deleting user:', error)
         alert('An error occurred while deleting user. Please try again.')
       }
+    },
+    async getUserReviews() {
+      try {
+        const userId = JSON.parse(localStorage.getItem('user'))._id
+        const response = await Api.get(`/users/${userId}/reviews`)
+        this.reviews = response.data
+      } catch (error) {
+        console.error('Error fetching reviews:', error)
+        alert('Error retrieving your reviews. Please try again.')
+      }
     }
   }
 }
@@ -90,13 +111,18 @@ export default {
 @import '@/assets/userForm.css';
 
 .userView{
-    padding-top: 50px;
-    margin-top: 0px;
+  padding-top: 50px;
+  margin-top: 0px;
 }
 
 .accountButtons {
-    width:100%;
-    margin-left:0px;
+  width:100%;
+  margin-left:0px;
+}
+
+.review {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
 }
 
 </style>
