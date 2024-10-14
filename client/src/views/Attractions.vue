@@ -1,27 +1,36 @@
 <template>
   <div class="attractions-page">
     <b-container fluid>
-      <div class="header-container">
-        <!-- Conditionally render the buttons if the user is Admin -->
-        <button
-          v-if="isAdmin"
-          id="del-all-button"
-          @click="deleteAllAttractions"> Delete All Attractions
-        </button>
-        <h1 class="attractions-title">Attractions</h1>
-        <button
-          v-if="isAdmin"
-          id="create-attraction-button"
-          @click="showCreateModal = true"> Create New Attraction
-        </button>
+      <div class="header-container row">
+        <!-- Title in the center -->
+        <div class="col-12 d-flex justify-content-center mb-2 mb-md-3">
+          <h1 class="attractions-title">Attractions</h1>
+        </div>
+
+        <!-- Buttons aligned under the title -->
+        <div class="col-12 d-flex justify-content-between">
+          <button
+            v-if="isAdmin"
+            id="del-all-button"
+            @click="deleteAllAttractions"> Delete All Attractions
+          </button>
+
+          <button
+            v-if="isAdmin"
+            id="create-attraction-button"
+            @click="showCreateModal = true"> Create New Attraction
+          </button>
+        </div>
       </div>
 
-      <div class="attractions-list">
+      <!-- Modal for creating a new attraction (visible only for admin) -->
+      <div class="attractions-list row">
         <p v-if="attractions.length === 0">No attractions available.</p>
-        <div class="attraction-boxes">
-          <router-link
+        <div
             v-for="attraction in attractions"
             :key="attraction._id"
+            class="col-12 col-sm-6 col-lg-4 mb-4 d-flex justify-content-center">
+            <router-link
             :to="{ name: 'attraction-details', params: { id: attraction._id } }"
             class="attraction-box">
             <div class="attraction-content">
@@ -157,39 +166,33 @@ export default {
   }
 
   .header-container {
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .header-container .col-12 {
     display: flex;
     justify-content: center;
-    align-items: center;
-    position: relative;
-    padding: 10px;
+    margin-bottom: 15px;
   }
 
   .attractions-title {
     font-size: 3em;
     color: #006aa7;
     text-align: center; /* center the title */
+    margin-top: 5px;
   }
 
-  #del-all-button {
-    position: absolute;
-    left: 0;
-    background-color: #b12f2f;
-    color: #f6f1e3; /* text color */
-    border: none;
-    padding: 10px;
-    margin-left: 20px;
-    border-radius: 10px;
-  }
-
-  #create-attraction-button {
-    position: absolute;
-    right: 0;
+  #del-all-button, #create-attraction-button {
     background-color: #006aa7;
     color: #f6f1e3;
     border: none;
     padding: 10px;
-    margin-right: 20px;
     border-radius: 10px;
+  }
+
+  #del-all-button {
+    background-color: #b12f2f;
   }
 
   .form-group {
@@ -214,18 +217,8 @@ export default {
 
   .attractions-list {
     display: flex; /* flexbox for layout */
-    flex-direction: column; /* align items in column */
-    align-items: center; /* center items horizontal */
-  }
-
-  .attraction-boxes {
-    display: grid; /* css grid for layout */
-    grid-template-columns: repeat(3, 1fr); /* 3 columns */
-    gap: 20px; /* equal spacing between boxes */
-    width: 100%; /* full width of the container */
-    max-width: 1200px; /* max width for the grid */
-    margin: 0 auto; /* center the grid in the container */
-    margin-bottom: 20px; /* space below the grid */
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .attraction-box {
@@ -256,6 +249,8 @@ export default {
 
   .attraction-box:hover {
     transform: scale(1.05); /* hover effect */
+    text-decoration: none;
+    color: white;
   }
 
   .attraction-content {
@@ -270,5 +265,11 @@ export default {
   .attraction-rating {
     font-size: 1.5em;
     margin: 0; /* remove default margin */
+  }
+
+  @media (min-width: 768px) {
+    #del-all-button, #create-attraction-button {
+      max-width: 45%; /* Buttons take 45% of the width each on larger screens */
+    }
   }
 </style>
