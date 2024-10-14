@@ -24,12 +24,14 @@
         </div>
       </div>
 
-      <div class="attractions-list">
+      <!-- Modal for creating a new attraction (visible only for admin) -->
+      <div class="attractions-list row">
         <p v-if="attractions.length === 0">No attractions available.</p>
-        <div class="attraction-boxes">
-          <router-link
+        <div
             v-for="attraction in attractions"
             :key="attraction._id"
+            class="col-12 col-sm-6 col-lg-4 mb-4 d-flex justify-content-center">
+            <router-link
             :to="{ name: 'attraction-details', params: { id: attraction._id } }"
             class="attraction-box">
             <div class="attraction-content">
@@ -209,18 +211,8 @@ export default {
 
   .attractions-list {
     display: flex; /* flexbox for layout */
-    flex-direction: column; /* align items in column */
-    align-items: center; /* center items horizontal */
-  }
-
-  .attraction-boxes {
-    display: grid; /* css grid for layout */
-    grid-template-columns: repeat(3, 1fr); /* 3 columns */
-    gap: 20px; /* equal spacing between boxes */
-    width: 100%; /* full width of the container */
-    max-width: 1200px; /* max width for the grid */
-    margin: 0 auto; /* center the grid in the container */
-    margin-bottom: 20px; /* space below the grid */
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .attraction-box {
