@@ -1,8 +1,8 @@
 <template>
   <div id="app">
-    <GlobalHeader/>
+    <GlobalHeader id="header"/>
     <!-- Render the content of the current page view -->
-    <router-view/>
+    <router-view id="routerView"/>
   </div>
 </template>
 
@@ -28,5 +28,10 @@ export default {
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden;
 }
+
 </style>

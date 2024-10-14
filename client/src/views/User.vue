@@ -1,8 +1,9 @@
 <template>
     <div class="accountPage">
-        <div class="left">
-            <div class="leftView userView">
-                <h1 class="formHead"> My Page </h1>
+      <div class="user">
+        <div class="left col">
+            <div class="leftView">
+                <h1 class="formHead userHead"> My Page </h1>
                 <form class="formView" v-on:submit.prevent="patchUser">
                     <label for="username"><b>Username</b></label>
                     <input id="name" type="text" placeholder="Username" name="username" class="accountForm" v-model="username" readonly>
@@ -16,11 +17,12 @@
                 <button class="formButtons accountButtons" v-on:click="signOut"> Sign Out </button>
             </div>
         </div>
-        <div class="right">
-            <div class="rightView userView">
+        <div class="right col">
+            <div class="rightView">
                 <h1 class="formHead"> My Reviews </h1>
             </div>
         </div>
+      </div>
     </div>
 </template>
 
@@ -85,7 +87,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 
 @import '@/assets/userForm.css';
 
@@ -98,5 +100,26 @@ export default {
     width:100%;
     margin-left:0px;
 }
+.user{
+    width:100%;
+    display: flex;
+    height: 100%;
+    overflow-y: auto;
+}
 
+@media screen and (max-width: 768px) {
+    .user{
+        display: block;
+    }
+    .leftView {
+      padding-top: 10px;
+    }
+    .right {
+      padding-top: 10px;
+    }
+    .left {
+      height: auto;
+      padding-bottom: 25px;
+    }
+}
 </style>
