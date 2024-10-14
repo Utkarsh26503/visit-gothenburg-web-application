@@ -1,19 +1,27 @@
 <template>
   <div class="attractions-page">
     <b-container fluid>
-      <div class="header-container">
+      <div class="header-container row">
         <!-- Conditionally render the buttons if the user is Admin -->
-        <button
-          v-if="isAdmin"
-          id="del-all-button"
-          @click="deleteAllAttractions"> Delete All Attractions
-        </button>
-        <h1 class="attractions-title">Attractions</h1>
-        <button
-          v-if="isAdmin"
-          id="create-attraction-button"
-          @click="showCreateModal = true"> Create New Attraction
-        </button>
+        <div class="col-12 col-md-4 d-flex justify-content-md-start justify-content-center mb-2 mb-md-0">
+          <button
+            v-if="isAdmin"
+            id="del-all-button"
+            @click="deleteAllAttractions"> Delete All Attractions
+          </button>
+        </div>
+
+        <div class="col-12 col-md-4 d-flex justify-content-center mb-2 mb-md-0">
+          <h1 class="attractions-title">Attractions</h1>
+        </div>
+
+        <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-center">
+          <button
+            v-if="isAdmin"
+            id="create-attraction-button"
+            @click="showCreateModal = true"> Create New Attraction
+          </button>
+        </div>
       </div>
 
       <div class="attractions-list">
@@ -157,11 +165,8 @@ export default {
   }
 
   .header-container {
-    display: flex;
-    justify-content: center;
     align-items: center;
-    position: relative;
-    padding: 10px;
+    margin-bottom: 20px;
   }
 
   .attractions-title {
@@ -170,26 +175,16 @@ export default {
     text-align: center; /* center the title */
   }
 
-  #del-all-button {
-    position: absolute;
-    left: 0;
-    background-color: #b12f2f;
-    color: #f6f1e3; /* text color */
-    border: none;
-    padding: 10px;
-    margin-left: 20px;
-    border-radius: 10px;
-  }
-
-  #create-attraction-button {
-    position: absolute;
-    right: 0;
+  #del-all-button, #create-attraction-button {
     background-color: #006aa7;
     color: #f6f1e3;
     border: none;
     padding: 10px;
-    margin-right: 20px;
     border-radius: 10px;
+  }
+
+  #del-all-button {
+    background-color: #b12f2f;
   }
 
   .form-group {
