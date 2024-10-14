@@ -2,20 +2,19 @@
   <div class="attractions-page">
     <b-container fluid>
       <div class="header-container row">
-        <!-- Conditionally render the buttons if the user is Admin -->
-        <div class="col-12 col-md-4 d-flex justify-content-md-start justify-content-center mb-2 mb-md-0">
+        <!-- Title in the center -->
+        <div class="col-12 d-flex justify-content-center mb-2 mb-md-3">
+          <h1 class="attractions-title">Attractions</h1>
+        </div>
+
+        <!-- Buttons aligned under the title -->
+        <div class="col-12 d-flex justify-content-between">
           <button
             v-if="isAdmin"
             id="del-all-button"
             @click="deleteAllAttractions"> Delete All Attractions
           </button>
-        </div>
 
-        <div class="col-12 col-md-4 d-flex justify-content-center mb-2 mb-md-0">
-          <h1 class="attractions-title">Attractions</h1>
-        </div>
-
-        <div class="col-12 col-md-4 d-flex justify-content-md-end justify-content-center">
           <button
             v-if="isAdmin"
             id="create-attraction-button"
@@ -171,10 +170,17 @@ export default {
     margin-bottom: 20px;
   }
 
+  .header-container .col-12 {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+  }
+
   .attractions-title {
     font-size: 3em;
     color: #006aa7;
     text-align: center; /* center the title */
+    margin-top: 5px;
   }
 
   #del-all-button, #create-attraction-button {
@@ -259,5 +265,11 @@ export default {
   .attraction-rating {
     font-size: 1.5em;
     margin: 0; /* remove default margin */
+  }
+
+  @media (min-width: 768px) {
+    #del-all-button, #create-attraction-button {
+      max-width: 45%; /* Buttons take 45% of the width each on larger screens */
+    }
   }
 </style>
