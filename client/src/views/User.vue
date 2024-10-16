@@ -19,7 +19,7 @@
       <div class="right">
           <div class="rightView userView">
               <h1 class="formHead"> My Reviews </h1>
-              <button class="formButtons accountButtons" v-on:click="getUserReviews"> Get My Reviews </button>
+              <button class="getReviewButton" v-on:click="getUserReviews"> Get My Reviews </button>
               <div v-if="reviews.length > 0">
                   <div v-for="review in reviews" :key="review._id" class="review">
                       <p><strong>Rating:</strong> {{ review.stars }}</p>
@@ -118,6 +118,16 @@ export default {
 .accountButtons {
   width:100%;
   margin-left:0px;
+}
+
+.getReviewButton {
+  background-color: #e7f3ff;
+  border: 1px solid #007bff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .review {

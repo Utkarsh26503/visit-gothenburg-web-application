@@ -460,15 +460,15 @@ export default {
 @media (max-width: 767.98px) {
   .details-section {
     flex-direction: column;
+    align-items: center;
   }
 
   .image-container {
     width: 100%;
-    height: auto; /* Adjust the height to ensure responsiveness */
-  }
-
-  .text-container {
-    width: 100%;
+    min-height: 400px;
+    background-color: #e0e0e0;
+    display: block;
+    margin-bottom: 20px;
   }
 }
 </style>
