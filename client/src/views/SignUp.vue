@@ -10,9 +10,10 @@
                     <label for="password"><b>Password</b></label>
                     <input type="password" v-model="password" placeholder="Password" name="password" class="accountForm" required>
                     <button class="formButtons" type="submit">Sign Up</button>
+                    <router-link :to="{path: '/login' }"><button class="formButtons responsiveRedirect">Log In</button></router-link>
                 </form>
             </div>
-            <div class="right">
+            <div class="right accountRight">
                 <div class="rightView">
                     <h1 class="formHead">Have An Account?</h1>
                     <router-link :to="{path: '/login' }"><button class="formButtons formRedirect">Log In</button></router-link>

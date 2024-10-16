@@ -31,7 +31,7 @@ router.post('/api/users', async(req,res) => {
 router.get('/api/users/:username', async(req,res) => {
     try {
         const user = await User.findOne(req.params);
-        res.status(201).send(user); 
+        res.status(200).send(user); 
     }
     catch(error){
         const users = await User.findOne(req.params);

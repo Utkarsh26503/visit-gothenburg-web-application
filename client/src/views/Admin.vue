@@ -1,7 +1,8 @@
 <template>
     <div class="accountPage">
+      <div class="user">
         <div class="adminLeft">
-            <div class="leftView userView adminView">
+            <div class="userView leftView adminView">
                 <h1 class="formHead"> Account Details </h1>
                 <form class="formView" v-on:submit.prevent="patchUser">
                     <label for="username"><b>Username</b></label>
@@ -29,6 +30,7 @@
                 </div>
             </div>
         </div>
+      </div>
     </div>
 </template>
 
@@ -146,9 +148,16 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 
 @import '@/assets/userForm.css';
+
+.accountPage{
+    width: 100%;
+    display: flex;
+    min-height: 100vh; /* Ensure it fills the whole viewport */
+    background: #F6F1E3;
+}
 
 .userView{
     padding-top: 50px;
@@ -162,21 +171,26 @@ export default {
 }
 
 .adminLeft {
-    flex:45%;
+    flex: 45%;
     background-color: #5CC0D9;
-    height: 88vh;
+    height: 100%;
     text-align: center;
+    overflow-y: auto;
 }
+
 .adminRight {
     flex:55%;
     background-color: #F6F1E3;
-    height: 88vh;
+    height: 100%;
     color: #0060A2;
+    overflow-y: auto;
 }
+
 .adminView{
     width:70%;
     color: white;
 }
+
 .manageUsers{
     height: 70vh;
     overflow-y: auto;
@@ -189,10 +203,10 @@ export default {
     border: none;
     border-radius: 3px;
     font-size:1em;
-    font-family:Verdana, Geneva, Tahoma, sans-serif ;
+    font-family: arial;
     font-weight: bold;
-    color:white;
-    background-color:#5CC0D9;
+    color: #0060A2;
+    background-color:#ffffff;
 }
 
 .user-container:hover, .managementButtons:hover{
@@ -204,7 +218,7 @@ export default {
 
 .managementButtons{
     font-size:1em;
-    font-family:Verdana, Geneva, Tahoma, sans-serif ;
+    font-family: arial;
     font-weight: bold;
     color:white;
     background-color:#5CC0D9;
@@ -220,6 +234,38 @@ export default {
     margin:auto;
     padding-bottom:7px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.276) ;
+}
+
+.user{
+    width:100%;
+    display: flex;
+    height: 100%;
+    overflow-y: auto;
+}
+
+@media screen and (max-width: 768px) {
+    .user{
+        display: block;
+    }
+    .leftView {
+      padding-top: 10px;
+    }
+    .adminRight {
+      padding-top: 10px;
+    }
+    .adminLeft {
+      height: auto;
+      padding-bottom: 25px;
+    }
+    .adminView{
+      width: 90%;
+    }
+    .managementRow{
+      width: 85%;
+    }
+    .user-container{
+      width: 85%;
+    }
 }
 
 </style>

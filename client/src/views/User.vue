@@ -59,7 +59,7 @@ export default {
         // Send a PATCH request to edit user information
         const response = await Api.patch(`/users/${this.username}`, userData)
         // Handle success
-        if (response.status === 201) {
+        if (response.status === 200) {
           localStorage.setItem('user', JSON.stringify({ username: this.username, email: this.email, password: this.password }))
           alert('information updated')
         }
@@ -81,7 +81,7 @@ export default {
       try {
         if (confirm('Are you sure you want to delete your account?')) {
           const response = await Api.delete(`/users/${this.username}`)
-          if (response.status === 201) {
+          if (response.status === 200) {
             localStorage.removeItem('user')
             this.$router.push('/')
           }
@@ -106,7 +106,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 
 @import '@/assets/userForm.css';
 
@@ -119,7 +119,28 @@ export default {
   width:100%;
   margin-left:0px;
 }
+.user{
+    width:100%;
+    display: flex;
+    height: 100%;
+    overflow-y: auto;
+}
 
+@media screen and (max-width: 768px) {
+    .user{
+        display: block;
+    }
+    .leftView {
+      padding-top: 10px;
+    }
+    .right {
+      padding-top: 10px;
+    }
+    .left {
+      height: auto;
+      padding-bottom: 25px;
+    }
+}
 .getReviewButton {
   background-color: #e7f3ff;
   border: 1px solid #007bff;

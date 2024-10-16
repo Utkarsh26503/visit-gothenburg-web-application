@@ -12,9 +12,10 @@
         <p class="description">{{ 'Description: '+ attraction.description }}</p>
         <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
 
-        <!-- Conditionally render the delete button only for admin -->
+        <!-- Conditionally render the delete and edit button only for admin -->
         <button
           class="delete-attraction-button" v-if="isAdmin" @click="deleteAttraction"> DELETE ATTRACTION </button>
+        <button class="edit-attraction-button" v-if="isAdmin" @click="updateView"> EDIT ATTRACTION </button>
       </div>
     </div>
 
@@ -86,6 +87,28 @@
       @close-modal="closeCommentModal"
       @submit-comment="handleCommentSubmit"
     />
+
+    <!-- Update Modal for updating attraction information -->
+    <b-modal v-model="showUpdateModal" title="Update this Attraction" hide-footer>
+      <form @submit.prevent="updateAttraction">
+        <div class="form-group">
+          <label for="name">Attraction Name</label>
+          <input type="text" v-model="updateName" id="name" required class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea v-model="updateDescription" id="description" required class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input type="text" v-model="updateLocation" id="location" required class="form-control" />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary" @click="updateAttraction">Update Attraction</button>
+          <button type="button" class="btn btn-secondary" @click="showUpdateModal = false">Cancel</button>
+        </div>
+      </form>
+    </b-modal>
   </div>
 </template>
 
@@ -110,7 +133,8 @@ export default {
       isCommentModalVisible: false, // Modal visibility for adding comments
       currentReview: null, // To store the review currently being edited
       currentReviewId: null, // To store the review ID for which a comment is being added
-      isAdmin: false // To check if the user is an admin
+      isAdmin: false, // To check if the user is an admin
+      showUpdateModal: false // Controls the visibility of the create modal
     }
   },
   methods: {
@@ -259,6 +283,45 @@ export default {
         this.reviews = [...this.reviews]
       }
       this.closeCommentModal()
+    },
+    updateView() { // set the default values for the update modal
+      this.showUpdateModal = true
+      this.updateName = this.attraction.attractionName
+      this.updateLocation = this.attraction.location
+      this.updateDescription = this.attraction.description
+    },
+
+    updateAttraction() {
+      const attractionId = this.$route.params.id
+      const attraction = JSON.stringify(this.attraction)
+      const attractionText = JSON.parse(attraction)
+      const name = JSON.parse(JSON.stringify(this.updateName))
+      const place = JSON.parse(JSON.stringify(this.updateLocation))
+      const desc = JSON.parse(JSON.stringify(this.updateDescription))
+
+      if (name === attractionText.attractionName && place === attractionText.location && !(desc === attractionText.description)) { // run patch if attempting to only update the description
+        Api.patch(`/attractions/${attractionId}`, this.updateDescription).then(() => {
+          this.showUpdateModal = false // Hide the modal
+          this.getAttractionDetails() // display updated attraction details
+        }).catch(err => {
+          console.error('Error updating description:', err)
+        })
+      } else { // else run put to update everything
+        Api.put(`/attractions/${attractionId}`, { // take all attraction information to ensure all fields are full
+          attractionName: this.updateName,
+          location: this.updateLocation,
+          description: this.updateDescription,
+          avgRating: this.avgRating,
+          reviews: this.reviews
+        })
+          .then(() => {
+            this.showUpdateModal = false // Hide the modal
+            this.getAttractionDetails() // display updated attraction details
+          })
+          .catch(err => {
+            console.error('Error updating attraction:', err)
+          })
+      }
     }
   },
 
@@ -454,6 +517,20 @@ export default {
 .show-comments-button:hover {
   background-color: #cce5ff;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.edit-attraction-button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  background-color: #65b12f;
+  color: #f6f1e3;
+  border: none;
+  border-radius: 35px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 275px;
+  height: 60px;
+  font-size: 1.3em;
 }
 
 /* Responsive layout for smaller screens */
