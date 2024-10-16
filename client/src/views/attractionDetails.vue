@@ -307,7 +307,7 @@ export default {
           console.error('Error updating description:', err)
         })
       } else { // else run put to update everything
-        Api.put(`/attractions/${attractionId}`, { // take all attraction information to ensure all fields are full
+        Api.put(`/attractions/${attractionId}`, { // send all attraction information to ensure all fields are full
           attractionName: this.updateName,
           location: this.updateLocation,
           description: this.updateDescription,
