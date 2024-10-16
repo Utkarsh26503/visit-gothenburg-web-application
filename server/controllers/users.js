@@ -15,7 +15,7 @@ router.post('/api/users', async(req,res) => {
         const user = new User(req.body);
 
         await user.save();
-        res.status(201).send({message: 'user created'});
+        res.status(201).send({message: 'user created', _id:user._id, username: user.username, email: user.email});
         
     } catch(error){
         const users = await User.findOne({ username: req.body.username});

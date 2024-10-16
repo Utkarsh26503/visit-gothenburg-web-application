@@ -40,66 +40,87 @@ export default {
     },
     attractionName: {
       type: String,
-      required: true // The name of the selected attraction will be passed as a prop
+      required: true
     },
     attractionId: {
-      type: String, // Ensure the attraction ID is passed from the parent component
+      type: String,
       required: true
     },
     review: {
       type: Object,
-      default: null // The review object if editing; null if creating a new review
+      default: null
     }
   },
   data() {
     return {
-      rating: 0, // To store the selected star rating
-      reviewText: '', // To store the user's review text
-      isEditing: false // Determines if we're editing an existing review
+      rating: 0,
+      reviewText: '',
+      isEditing: false,
+      canEdit: false
     }
   },
   mounted() {
-    this.initializeReview() // Initialize the review (set fields for editing if applicable)
-    this.getUsers() // Fetch the users when the component is mounted
+    this.initializeReview()
   },
   methods: {
     initializeReview() {
+      const loggedInUser = JSON.parse(localStorage.getItem('user'))
+
       if (this.review) {
         // If editing, pre-fill the fields with existing review data
         this.rating = this.review.stars
         this.reviewText = this.review.text
         this.isEditing = true
+
+        const authorId = this.review.author._id || this.review.author
+
+        if (loggedInUser && authorId === loggedInUser._id) {
+          this.canEdit = true
+        } else {
+          this.canEdit = false
+        }
       } else {
         // If creating a new review, reset fields
         this.rating = 0
         this.reviewText = ''
         this.isEditing = false
+        this.canEdit = true
       }
     },
     setRating(stars) {
-      this.rating = stars // Set the star rating based on user clicks
+      this.rating = stars
     },
     cancelReview() {
-      // Emit event to close the modal and reset data
       this.$emit('close-modal')
       this.resetForm()
     },
     submitReview() {
-      // Ensure review text is provided and a rating is selected
+      // Check if the user is logged in
+      const loggedInUser = JSON.parse(localStorage.getItem('user'))
+      if (!loggedInUser) {
+        alert('Please log in to submit a review.')
+        return
+      }
+
+      if (this.isEditing && !this.canEdit) {
+        alert('You are not allowed to edit this review.')
+        return
+      }
+
       if (this.reviewText.trim() && this.rating > 0) {
         const requestData = {
-          text: this.reviewText, // Review content
-          stars: this.rating, // Review rating
-          attractions: this.attractionId // Attraction ID
+          text: this.reviewText,
+          stars: this.rating,
+          attractions: this.attractionId,
+          userId: loggedInUser._id
         }
 
         if (this.isEditing && this.review) {
           // If editing, send a PUT request to update the review
           Api.put(`/reviews/${this.review._id}`, requestData)
             .then((response) => {
-              console.log('Review updated successfully:', response.data)
-              this.$emit('submit-review', response.data) // Emit the event with updated review data
-              this.cancelReview() // Reset and close the modal
+              this.$emit('submit-review', response.data)
+              this.cancelReview()
             })
             .catch((error) => {
               console.error('Error updating review:', error)
@@ -107,11 +128,10 @@ export default {
             })
         } else {
           // If creating a new review, send a POST request
-          Api.post(`/users/${this.userId}/reviews`, requestData)
+          Api.post(`/users/${loggedInUser._id}/reviews`, requestData)
             .then((response) => {
-              console.log('Review posted successfully:', response.data)
-              this.$emit('submit-review', response.data) // Emit the event with new review data
-              this.cancelReview() // Reset and close the modal
+              this.$emit('submit-review', response.data)
+              this.cancelReview()
             })
             .catch((error) => {
               console.error('Error posting review:', error)
@@ -123,29 +143,12 @@ export default {
       }
     },
     resetForm() {
-      // Reset the modal fields
       this.rating = 0
       this.reviewText = ''
-    },
-    getUsers() {
-      // API call to fetch the list of users (optional based on your use case)
-      Api.get('/users')
-        .then(response => {
-          this.users = response.data // Store the fetched users in the users array
-
-          // Set userId to the first user's ID if no user is selected
-          if (this.users.length && !this.selectedUserId) {
-            this.userId = this.users[0]._id
-          }
-        })
-        .catch(error => {
-          this.users = []
-          console.log('Error fetching users:', error)
-        })
     }
   },
   watch: {
-    review(newReview) {
+    review() {
       // Watch for changes in the review prop and re-initialize the form if necessary
       this.initializeReview()
     }
@@ -154,7 +157,6 @@ export default {
 </script>
 
 <style scoped>
-/* Styles remain unchanged */
 .overlay {
   position: fixed;
   top: 0;
@@ -165,7 +167,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999; /* Ensures the overlay is on top */
+  z-index: 9999;
 }
 
 .review-modal {
@@ -193,7 +195,7 @@ export default {
 }
 
 .stars .active-star {
-  color: #ffc107; /* Gold color for active stars */
+  color: #ffc107;
 }
 
 textarea {

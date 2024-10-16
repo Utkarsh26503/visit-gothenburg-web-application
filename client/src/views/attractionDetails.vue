@@ -7,9 +7,9 @@
       </div>
       <div class="text-container">
         <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
-        <p class="location">{{ attraction.location }}</p>
-        <p class="rating">☆ {{ avgRating }}</p>
-        <p class="description">{{ attraction.description }}</p>
+        <p class="location">{{ 'Location: ' + attraction.location }}</p>
+        <p class="rating"> {{ 'Average Rating: ☆ '+ avgRating }}</p>
+        <p class="description">{{ 'Description: '+ attraction.description }}</p>
         <button class="write-review-button" @click="showReviewModal">WRITE REVIEW</button>
 
         <!-- Conditionally render the delete and edit button only for admin -->
@@ -531,5 +531,21 @@ export default {
   width: 275px;
   height: 60px;
   font-size: 1.3em;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 767.98px) {
+  .details-section {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .image-container {
+    width: 100%;
+    min-height: 400px;
+    background-color: #e0e0e0;
+    display: block;
+    margin-bottom: 20px;
+  }
 }
 </style>
