@@ -337,6 +337,7 @@ export default {
 .attraction-details-page {
   padding: 20px;
   background-color: #f6f1e3;
+  overflow-y:auto;
 }
 
 .details-section {

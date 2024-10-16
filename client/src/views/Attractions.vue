@@ -163,6 +163,7 @@ export default {
   .attractions-page {
     background-color: #f6f1e3;
     min-height: 100vh; /* full page coverage */
+    overflow-y: auto;
   }
 
   .header-container {
