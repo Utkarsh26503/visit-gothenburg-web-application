@@ -10,7 +10,7 @@ router.post('/api/attractions', async(req,res) => {
                 const attraction = new Attraction(req.body);
 
                 await attraction.save();
-                res.status(200).send({message: 'attraction created'});
+                res.status(201).send({message: 'attraction created'});
             }
             else {
                 return res.status(400).send({ message:'This attraction already exists'});

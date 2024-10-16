@@ -8,9 +8,10 @@
                     <label for="password"><b>Password</b></label>
                     <input type="password" v-model="password" placeholder="Password" name="password" class="accountForm" required>
                     <button class="formButtons" type="submit">Log In</button>
+                    <router-link :to="{path: '/signup' }"><button class="formButtons responsiveRedirect">Sign Up</button></router-link>
                 </form>
             </div>
-            <div class="right">
+            <div class="right accountRight">
                 <div class="rightView">
                     <h1 class="formHead">New Here?</h1>
                     <router-link :to="{path: '/signup' }"><button class="formButtons formRedirect">Sign Up</button></router-link>
@@ -38,7 +39,7 @@ export default {
           const user = response.data // Store the fetched user
           if (user.password === this.password) {
             const userData = JSON.stringify(user)
-            localStorage.setItem('user', userData)
+            localStorage.setItem('user', userData) // store user data in local storage to be accessed anytime
             this.$router.push('/')
           } else {
             alert('incorrect login information')
