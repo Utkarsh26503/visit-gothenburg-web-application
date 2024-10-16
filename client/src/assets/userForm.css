@@ -41,7 +41,6 @@
     text-align: center;
 }
 
-
 .accountForm{
     width: 100%;
     display: inline-block;
@@ -75,9 +74,11 @@
     color:white;
     background-color:#5CC0D9;
 }
+
 .formButtons:hover{
     background-color:#51afc7;
 }
+
 .formButtons:active{
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }

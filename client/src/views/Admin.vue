@@ -173,7 +173,7 @@ export default {
 .adminLeft {
     flex: 45%;
     background-color: #5CC0D9;
-    height: 100%;
+    height: 150vh;
     text-align: center;
     overflow-y: auto;
 }
