@@ -152,6 +152,13 @@ export default {
 
 @import '@/assets/userForm.css';
 
+.accountPage{
+    width: 100%;
+    display: flex;
+    min-height: 100vh; /* Ensure it fills the whole viewport */
+    background: #F6F1E3;
+}
+
 .userView{
     padding-top: 50px;
     margin-top: 0px;
@@ -164,12 +171,13 @@ export default {
 }
 
 .adminLeft {
-    flex:45%;
+    flex: 45%;
     background-color: #5CC0D9;
     height: 100%;
     text-align: center;
     overflow-y: auto;
 }
+
 .adminRight {
     flex:55%;
     background-color: #F6F1E3;
@@ -177,10 +185,12 @@ export default {
     color: #0060A2;
     overflow-y: auto;
 }
+
 .adminView{
     width:70%;
     color: white;
 }
+
 .manageUsers{
     height: 70vh;
     overflow-y: auto;
@@ -193,10 +203,10 @@ export default {
     border: none;
     border-radius: 3px;
     font-size:1em;
-    font-family:Verdana, Geneva, Tahoma, sans-serif ;
+    font-family: arial;
     font-weight: bold;
-    color:white;
-    background-color:#5CC0D9;
+    color: #0060A2;
+    background-color:#ffffff;
 }
 
 .user-container:hover, .managementButtons:hover{
@@ -208,7 +218,7 @@ export default {
 
 .managementButtons{
     font-size:1em;
-    font-family:Verdana, Geneva, Tahoma, sans-serif ;
+    font-family: arial;
     font-weight: bold;
     color:white;
     background-color:#5CC0D9;

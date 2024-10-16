@@ -125,6 +125,7 @@ router.delete('/api/users/:authorID/reviews/:rId', async (req, res) => {
 router.put('/api/reviews/:rID', async (req, res) => {
     try {
         const rID = req.params.rID;
+        if (!req.body.text) return res.sendStatus(400);
 
         // Find the review by ID and update it with the new data
         const updatedReview = await Review.findByIdAndUpdate(
