@@ -300,7 +300,7 @@ export default {
       const desc = JSON.parse(JSON.stringify(this.updateDescription))
 
       if (name === attractionText.attractionName && place === attractionText.location && !(desc === attractionText.description)) { // run patch if attempting to only update the description
-        Api.patch(`/attractions/${attractionId}`, this.updateDescription).then(() => {
+        Api.patch(`/attractions/${attractionId}`, { description: this.updateDescription }).then(() => {
           this.showUpdateModal = false // Hide the modal
           this.getAttractionDetails() // display updated attraction details
         }).catch(err => {
