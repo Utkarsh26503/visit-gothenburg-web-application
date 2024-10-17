@@ -160,6 +160,7 @@ export default {
 </script>
 
 <style>
+
   .attractions-page {
     background-color: #f6f1e3;
     min-height: 100vh; /* full page coverage */

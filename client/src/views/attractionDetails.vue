@@ -334,6 +334,11 @@ export default {
 </script>
 
 <style>
+
+body {
+  overflow-x: hidden;
+}
+
 .attraction-details-page {
   padding: 20px;
   background-color: #f6f1e3;
