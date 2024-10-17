@@ -8,7 +8,7 @@ router.post('/api/users', async(req,res) => {
     try {
         var admins = await User.findOne({isAdmin:true});
         if(!admins){
-            var admin= new User({username: "Admin", email: "visitGothenburg@gmail.com", password:"DefaultAdmin123", isAdmin: true});
+            var admin= new User({username: "Admin", email: "visitGothenburg@gmail.com", password:"123", isAdmin: true});
             await admin.save();
         }
 

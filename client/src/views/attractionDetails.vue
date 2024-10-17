@@ -300,14 +300,14 @@ export default {
       const desc = JSON.parse(JSON.stringify(this.updateDescription))
 
       if (name === attractionText.attractionName && place === attractionText.location && !(desc === attractionText.description)) { // run patch if attempting to only update the description
-        Api.patch(`/attractions/${attractionId}`, this.updateDescription).then(() => {
+        Api.patch(`/attractions/${attractionId}`, { description: this.updateDescription }).then(() => {
           this.showUpdateModal = false // Hide the modal
           this.getAttractionDetails() // display updated attraction details
         }).catch(err => {
           console.error('Error updating description:', err)
         })
       } else { // else run put to update everything
-        Api.put(`/attractions/${attractionId}`, { // take all attraction information to ensure all fields are full
+        Api.put(`/attractions/${attractionId}`, { // send all attraction information to ensure all fields are full
           attractionName: this.updateName,
           location: this.updateLocation,
           description: this.updateDescription,
@@ -337,6 +337,7 @@ export default {
 .attraction-details-page {
   padding: 20px;
   background-color: #f6f1e3;
+  overflow-y:auto;
 }
 
 .details-section {

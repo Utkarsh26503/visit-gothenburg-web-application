@@ -65,6 +65,7 @@ body {
   background-size: cover;
   display: flex;
   padding: 0;
+  overflow-y:auto;
 }
 
 .homeText{
