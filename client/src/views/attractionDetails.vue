@@ -3,7 +3,7 @@
     <!-- Attraction Details Section -->
     <div class="details-section">
       <div class="image-container">
-        <!-- empty div for potential image -->
+        <img src="@/assets/VGCollage.png" alt="Attraction Collage" class="attraction-image" />
       </div>
       <div class="text-container">
         <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
@@ -351,8 +351,15 @@ export default {
 
 .image-container {
   flex: 1;
-  background-color: #e0e0e0;
   height: 450px;
+  background-color: none;
+}
+
+.attraction-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  object-fit: cover;
 }
 
 .text-container {
@@ -544,7 +551,6 @@ export default {
   .image-container {
     width: 100%;
     min-height: 400px;
-    background-color: #e0e0e0;
     display: block;
     margin-bottom: 20px;
   }
