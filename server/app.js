@@ -1,4 +1,3 @@
-require("dotenv").config()
 var express = require('express');
 var mongoose = require('mongoose');
 var morgan = require('morgan');
@@ -13,7 +12,7 @@ const commentRoute = require('./controllers/comments');
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
 var port = process.env.PORT || 3000;
-console.log(process.env)
+
 // Connect to MongoDB
 mongoose.connect(mongoURI).catch(function(err) {
     console.error(`Failed to connect to MongoDB with URI: ${mongoURI}`);
