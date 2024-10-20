@@ -78,10 +78,10 @@ export default {
         // Send a PATCH request to edit user information
         const response = await Api.patch(`/users/${this.username}`, userData)
         // Handle success
-        if (this.username === 'Admin' && response.status === 201) {
+        if (this.username === 'Admin' && response.status === 200) {
           localStorage.setItem('user', userData)
           alert('information updated')
-        } else if (response.status === 201) {
+        } else if (response.status === 200) {
           alert('user information updated')
         }
       } catch (error) {
@@ -102,7 +102,7 @@ export default {
       try {
         if (confirm('Are you sure you want to delete your account?')) {
           const response = await Api.delete(`/users/${this.username}`)
-          if (this.username === 'Admin' && response.status === 201) {
+          if (this.username === 'Admin' && response.status === 200) {
             localStorage.removeItem('user')
             this.$router.push('/')
           } else {
@@ -130,7 +130,7 @@ export default {
       try {
         if (confirm('Are you sure you want to delete all users?')) {
           const response = await Api.delete('/users')
-          if (response.status === 201) {
+          if (response.status === 200) {
             localStorage.removeItem('user')
             this.$router.push('/')
           }
