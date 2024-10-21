@@ -23,7 +23,7 @@
         </div>
       </div>
 
-      <!-- Modal for creating a new attraction (visible only for admin) -->
+      <!-- list attractions -->
       <div class="attractions-list row">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <div
@@ -100,14 +100,16 @@ export default {
     },
 
     deleteAllAttractions() {
-      Api.delete('/attractions')
-        .then(() => {
-          this.attractions = [] // Clear the local list of attractions
-          console.log('All attractions have been deleted')
-        })
-        .catch(err => {
-          console.error('Error deleting attractions:', err)
-        })
+      if (confirm('Are you sure you want to delete all attractions?')) {
+        Api.delete('/attractions')
+          .then(() => {
+            this.attractions = [] // Clear the local list of attractions
+            console.log('All attractions have been deleted')
+          })
+          .catch(err => {
+            console.error('Error deleting attractions:', err)
+          })
+      }
     },
 
     createAttraction() {
@@ -160,6 +162,7 @@ export default {
 </script>
 
 <style>
+
   .attractions-page {
     background-color: #f6f1e3;
     min-height: 100vh; /* full page coverage */
@@ -194,6 +197,18 @@ export default {
 
   #del-all-button {
     background-color: #b12f2f;
+  }
+
+  #del-all-button:hover {
+    background-color: #8b1a1a;
+  }
+
+  #create-attraction-button:hover {
+    background-color: #055380;
+  }
+
+  #del-all-button:active, #create-attraction-button:active {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   }
 
   .form-group {

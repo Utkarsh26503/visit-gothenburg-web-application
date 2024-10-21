@@ -48,11 +48,18 @@ export default {
         if (response.status === 201) {
           userData._id = response.data._id
           localStorage.setItem('user', JSON.stringify(userData))
+          window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
           this.$router.push('/')
+        } if (response.status === 400) {
+          alert('That username is taken')
+        } else if (response.status === 409) {
+          alert('That email is already in use')
         }
       } catch (error) {
         if (error.response.status === 400) {
-          alert('Username already in use')
+          alert('That username is taken')
+        } else if (error.response.status === 409) {
+          alert('That email is already in use')
         } else {
           // Handle error
           console.error('Error adding user:', error)

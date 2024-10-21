@@ -19,15 +19,17 @@
       <div class="right">
           <div class="rightView userView">
               <h1 class="formHead"> My Reviews </h1>
-              <button class="getReviewButton" v-on:click="getUserReviews"> Get My Reviews </button>
-              <div v-if="reviews.length > 0">
-                  <div v-for="review in reviews" :key="review._id" class="review">
-                      <p><strong>Rating:</strong> {{ review.stars }}</p>
-                      <p><strong>Review:</strong> {{ review.text }}</p>
+              <div v-if="reviews.length > 0" id="userReviews">
+                  <div v-for="review in reviews" :key="review._id" class="review-item">
+                    <router-link :to="{ name: 'attraction-details', params: { id: review.attractions._id } }">
+                      <div class="review-author">Attraction: {{ review.attractions.attractionName }}</div>
+                    </router-link>
+                    <div class="review-stars">Rating: {{ review.stars }} ★</div>
+                    <div class="review-text">{{ review.text }}</div>
                   </div>
               </div>
               <div v-else>
-                  <p>No reviews found. Click "Get My Reviews" to retrieve your reviews.</p>
+                  <p>No reviews found.</p>
               </div>
           </div>
       </div>
@@ -62,10 +64,12 @@ export default {
         if (response.status === 200) {
           localStorage.setItem('user', JSON.stringify({ username: this.username, email: this.email, password: this.password }))
           alert('information updated')
+        } else if (response.status === 400) {
+          alert('That email is already in use') // edit user controller to add verification
         }
       } catch (error) {
         if (error.response.status === 400) {
-          alert('Email already in use') // edit user controller to add verification
+          alert('That email is already in use') // edit user controller to add verification
         } else {
           // Handle error
           console.error('Error editing user:', error)
@@ -74,16 +78,20 @@ export default {
       }
     },
     signOut() {
-      localStorage.removeItem('user')
+      localStorage.removeItem('user') // clear local storage of the user
+
+      window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
+
       this.$router.push('/')
     },
     async deleteUser() {
       try {
-        if (confirm('Are you sure you want to delete your account?')) {
+        if (confirm('Are you sure you want to delete your account?')) { // confirmation pop up
           const response = await Api.delete(`/users/${this.username}`)
           if (response.status === 200) {
             localStorage.removeItem('user')
-            this.$router.push('/')
+            window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
+            this.$router.push('/') // send back to the home page
           }
         }
       } catch (error) {
@@ -102,7 +110,11 @@ export default {
         alert('Error retrieving your reviews. Please try again.')
       }
     }
+  },
+  mounted() {
+    this.getUserReviews()
   }
+
 }
 </script>
 
@@ -126,6 +138,10 @@ export default {
     overflow-y: auto;
 }
 
+.right{
+  padding-top: 0;
+}
+
 @media screen and (max-width: 768px) {
     .user{
         display: block;
@@ -141,19 +157,15 @@ export default {
       padding-bottom: 25px;
     }
 }
-.getReviewButton {
-  background-color: #e7f3ff;
-  border: 1px solid #007bff;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-size: 1em;
-  cursor: pointer;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+
+.review-author {
+  color:#006aa7;
+  font-weight: bold;
 }
 
-.review {
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
+.review-item {
+  margin:5px;
+  margin-bottom: 20px;
 }
 
 </style>

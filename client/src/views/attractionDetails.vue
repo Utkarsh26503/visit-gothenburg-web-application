@@ -3,7 +3,7 @@
     <!-- Attraction Details Section -->
     <div class="details-section">
       <div class="image-container">
-        <!-- empty div for potential image -->
+        <img src="@/assets/VGCollage.png" alt="Attraction Collage" class="attraction-image" />
       </div>
       <div class="text-container">
         <h1 class="attraction-title">{{ attraction.attractionName }}</h1>
@@ -30,8 +30,8 @@
 
           <!-- Buttons for each review -->
           <div class="review-buttons">
-            <!-- Edit Button for each review -->
-            <button @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
+            <!-- Edit Button for users reviews -->
+            <button v-if="user!==null && review.author.username === user.username" @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
 
             <!-- Reply Button -->
             <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
@@ -47,7 +47,7 @@
             <h3>Comments:</h3>
             <div v-for="(comment, commentIndex) in review.comments" :key="commentIndex" class="comment-item">
               <div class="comment-header">
-                <p class="comment-author">{{ comment.author.username }}</p>
+                <p class="comment-author"> Author: {{ comment.author.username }}</p>
               </div>
               <p class="comment-text">{{ comment.reply }}</p>
             </div>
@@ -109,6 +109,7 @@
         </div>
       </form>
     </b-modal>
+
   </div>
 </template>
 
@@ -134,7 +135,8 @@ export default {
       currentReview: null, // To store the review currently being edited
       currentReviewId: null, // To store the review ID for which a comment is being added
       isAdmin: false, // To check if the user is an admin
-      showUpdateModal: false // Controls the visibility of the create modal
+      showUpdateModal: false, // Controls the visibility of the create modal
+      user: JSON.parse(localStorage.getItem('user'))
     }
   },
   methods: {
@@ -219,10 +221,7 @@ export default {
       const reviewIndex = this.reviews.findIndex(review => review._id === reviewId)
       if (reviewIndex !== -1) {
         const review = this.reviews[reviewIndex]
-        if (!review.showComments && (!review.comments || review.comments.length === 0)) {
-          // Fetch comments only if they're not already loaded and visible
-          this.fetchComments(reviewId)
-        }
+        this.fetchComments(reviewId)
         // Toggle the visibility of comments
         review.showComments = !review.showComments
         this.$set(this.reviews, reviewIndex, review) // Ensure reactivity
@@ -282,6 +281,7 @@ export default {
         review.comments.push(commentData)
         this.reviews = [...this.reviews]
       }
+      this.fetchComments(this.currentReviewId)
       this.closeCommentModal()
     },
     updateView() { // set the default values for the update modal
@@ -293,8 +293,12 @@ export default {
 
     updateAttraction() {
       const attractionId = this.$route.params.id
+
+      // make the current attraction values readable
       const attraction = JSON.stringify(this.attraction)
       const attractionText = JSON.parse(attraction)
+
+      // parse the new values so they may be compared
       const name = JSON.parse(JSON.stringify(this.updateName))
       const place = JSON.parse(JSON.stringify(this.updateLocation))
       const desc = JSON.parse(JSON.stringify(this.updateDescription))
@@ -307,7 +311,7 @@ export default {
           console.error('Error updating description:', err)
         })
       } else { // else run put to update everything
-        Api.put(`/attractions/${attractionId}`, { // send all attraction information to ensure all fields are full
+        Api.put(`/attractions/${attractionId}`, { // send all attraction information through to ensure all fields are full
           attractionName: this.updateName,
           location: this.updateLocation,
           description: this.updateDescription,
@@ -334,10 +338,16 @@ export default {
 </script>
 
 <style>
+
+body {
+  overflow-x: hidden;
+}
+
 .attraction-details-page {
   padding: 20px;
   background-color: #f6f1e3;
   overflow-y:auto;
+  height: 100%;
 }
 
 .details-section {
@@ -351,8 +361,15 @@ export default {
 
 .image-container {
   flex: 1;
-  background-color: #e0e0e0;
   height: 450px;
+  background-color: none;
+}
+
+.attraction-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  object-fit: cover;
 }
 
 .text-container {
@@ -378,7 +395,7 @@ export default {
   font-size: 1.2em;
 }
 
-.write-review-button {
+.write-review-button, .edit-attraction-button, .delete-attraction-button {
   margin-top: 20px;
   padding: 10px 20px;
   background-color: #60cbe4;
@@ -389,21 +406,24 @@ export default {
   font-weight: bold;
   width: 275px;
   height: 60px;
-  font-size: 1.5em;
+  font-size: 1.36em;
+}
+.edit-attraction-button, .delete-attraction-button {
+  margin-top: 10px;
+  background-color: #006aa7;
+}
+.delete-attraction-button {
+  background-color: #b12f2f;
 }
 
-.delete-attraction-button {
-  margin-top: 20px;
-  padding: 10px 20px;
-  background-color: #b12f2f;
-  color: #f6f1e3;
-  border: none;
-  border-radius: 35px;
-  cursor: pointer;
-  font-weight: bold;
-  width: 275px;
-  height: 60px;
-  font-size: 1.3em;
+.delete-attraction-button:hover {
+  background-color: #8b1a1a;
+}
+.edit-attraction-button:hover {
+  background-color: #055380;
+}
+.edit-attraction-button:active, .write-review-button:active,.delete-attraction-button:active {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
 .write-review-button:hover {
@@ -421,6 +441,7 @@ export default {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   padding: 15px;
   margin-bottom: 20px;
+  word-wrap: break-word;
 }
 
 .review-stars {
@@ -480,18 +501,14 @@ export default {
 .comment-item {
   padding: 10px 0;
   border-bottom: 1px solid #e0e0e0;
-}
-
-.comment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  word-wrap: break-word;
 }
 
 .comment-author {
   font-weight: bold;
   color: #006aa7;
   font-size: 1.1em;
+  text-align: center;
 }
 
 .comment-text {
@@ -520,20 +537,6 @@ export default {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.edit-attraction-button {
-  margin-top: 10px;
-  padding: 10px 20px;
-  background-color: #65b12f;
-  color: #f6f1e3;
-  border: none;
-  border-radius: 35px;
-  cursor: pointer;
-  font-weight: bold;
-  width: 275px;
-  height: 60px;
-  font-size: 1.3em;
-}
-
 /* Responsive layout for smaller screens */
 @media (max-width: 767.98px) {
   .details-section {
@@ -544,7 +547,6 @@ export default {
   .image-container {
     width: 100%;
     min-height: 400px;
-    background-color: #e0e0e0;
     display: block;
     margin-bottom: 20px;
   }

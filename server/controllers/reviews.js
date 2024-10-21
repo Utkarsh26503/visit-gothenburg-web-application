@@ -66,7 +66,7 @@ router.post('/api/users/:authorID/reviews', async (req, res) => {
 //GET All Reviews of a users
 router.get('/api/users/:authorID/reviews', async (req, res) => {
     try {
-        const reviews = await Review.find({ author: req.params.authorID }).populate('author', 'username').select('stars text _id');
+        const reviews = await Review.find({ author: req.params.authorID }).populate('author', 'username').populate('attractions').select('stars text _id');
         res.status(200).send(reviews);
     } catch (error) {
         res.status(500).send({ message: "Error retrieving reviews", error: error.message });
