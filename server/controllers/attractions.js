@@ -3,6 +3,7 @@ const router = express.Router();
 const Attraction = require('../models/attraction');
 const Review = require('../models/review');
 const Comment = require('../models/comment');
+const User = require('../models/user');
 
 // POST attraction
 router.post('/api/attractions', async(req,res) => {
@@ -65,17 +66,27 @@ router.delete('/api/attractions/:attractionID', async (req, res) => {
         // Delete all reviews associated with the attraction
         await Review.deleteMany({ attractions: req.params.attractionID });
 
+        for (i=0; i < reviews.length; i++) { //for each review in the attraction 
+            var user = await User.findById(reviews[i].author);  //find the user its posted to
+            var index = user.reviews.indexOf(reviews[i]._id); //find its index number in the reviews array
+            user.reviews.splice(index,1); //remove the review from the array
+
+            await user.save() //update the attraction 
+        }
         res.status(200).send({ message: "Attraction and its related reviews and comments successfully deleted" });
+        
     } catch (error) {
         res.status(500).send({ message: "Error deleting attraction", error: error.message });
     }
 });
 
+// Delete all attractions (and potentially reviews and comments)
 router.delete('/api/attractions', async (req, res) => {
     try {
         await Attraction.deleteMany({});
         await Review.deleteMany({});
         await Comment.deleteMany({});
+        await User.updateMany({},{reviews: []});
         
         res.status(200).send({ message: "All attractions, reviews, and comments deleted" });
     } catch (error) {
