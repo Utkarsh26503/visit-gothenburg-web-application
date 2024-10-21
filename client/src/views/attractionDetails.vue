@@ -31,7 +31,7 @@
           <!-- Buttons for each review -->
           <div class="review-buttons">
             <!-- Edit Button for users reviews -->
-            <button v-if="review.author.username === user.username" @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
+            <button v-if="user!==null && review.author.username === user.username" @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
 
             <!-- Reply Button -->
             <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
