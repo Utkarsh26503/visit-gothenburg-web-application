@@ -343,6 +343,7 @@ body {
   padding: 20px;
   background-color: #f6f1e3;
   overflow-y:auto;
+  height: 100%;
 }
 
 .details-section {
