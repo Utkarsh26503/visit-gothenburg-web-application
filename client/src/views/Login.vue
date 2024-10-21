@@ -40,13 +40,16 @@ export default {
           if (user.password === this.password) {
             const userData = JSON.stringify(user)
             localStorage.setItem('user', userData) // store user data in local storage to be accessed anytime
+
+            window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
+
             this.$router.push('/')
           } else {
             alert('incorrect login information')
           }
         })
         .catch(error => {
-          if (error.response.status === 404) {
+          if (error.response.status === 404) { // specifically show this error alert if the username was wrong
             alert('incorrect login information')
           } else {
             console.error(error)

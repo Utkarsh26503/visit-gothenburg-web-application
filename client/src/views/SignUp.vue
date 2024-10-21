@@ -48,6 +48,7 @@ export default {
         if (response.status === 201) {
           userData._id = response.data._id
           localStorage.setItem('user', JSON.stringify(userData))
+          window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
           this.$router.push('/')
         }
       } catch (error) {

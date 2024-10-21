@@ -109,6 +109,7 @@
         </div>
       </form>
     </b-modal>
+
   </div>
 </template>
 
@@ -293,8 +294,12 @@ export default {
 
     updateAttraction() {
       const attractionId = this.$route.params.id
+
+      // make the current attraction values readable
       const attraction = JSON.stringify(this.attraction)
       const attractionText = JSON.parse(attraction)
+
+      // parse the new values so they may be compared
       const name = JSON.parse(JSON.stringify(this.updateName))
       const place = JSON.parse(JSON.stringify(this.updateLocation))
       const desc = JSON.parse(JSON.stringify(this.updateDescription))
@@ -307,7 +312,7 @@ export default {
           console.error('Error updating description:', err)
         })
       } else { // else run put to update everything
-        Api.put(`/attractions/${attractionId}`, { // send all attraction information to ensure all fields are full
+        Api.put(`/attractions/${attractionId}`, { // send all attraction information through to ensure all fields are full
           attractionName: this.updateName,
           location: this.updateLocation,
           description: this.updateDescription,

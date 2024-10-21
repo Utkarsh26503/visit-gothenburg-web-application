@@ -8,7 +8,7 @@
     <!-- navbar items (links and buttons) -->
     <div class="nav-items">
       <router-link :to="{ path: '/attractions' }" class="header-options">ATTRACTIONS</router-link>
-      <button v-on:pointermove="manageAccount()" v-on:click="accountRedirect()" class="header-options" id="account">
+      <button v-on:click="accountRedirect()" class="header-options" id="account">
         {{ accountView }}
       </button>
     </div>
@@ -25,23 +25,26 @@ export default {
   },
   mounted() {
     this.manageAccount()
+    window.addEventListener('localStorageChange', (event) => { // Update header text when user signs in or signs off
+      this.manageAccount()
+    })
   },
   methods: {
     manageAccount() {
-      if (localStorage.getItem('user') !== null) {
+      if (localStorage.getItem('user') !== null) { // change header text depending on if a user is logged in
         this.accountView = 'MY PAGE'
       } else {
         this.accountView = 'LOG IN'
       }
     },
     accountRedirect() {
-      if (localStorage.getItem('user') !== null) {
-        if (JSON.parse(localStorage.getItem('user')).isAdmin) {
+      if (localStorage.getItem('user') !== null) { // if a user is logged in
+        if ((JSON.parse(localStorage.getItem('user'))).isAdmin) { // redirect them to the admin view if they are an admin
           this.$router.push('/admin')
-        } else {
+        } else { // redirect to user view if they aren't
           this.$router.push('/user')
         }
-      } else {
+      } else { // redirect to the login page
         this.$router.push('/login')
       }
     }

@@ -128,7 +128,7 @@ router.delete('/api/users', async(req,res)=>{
         await User.deleteMany({});
         await Review.deleteMany({});
         await Comment.deleteMany({});
-        await Attraction.updateMany({},{avgRating: 0, reviews: []});
+        await Attraction.updateMany({},{avgRating: 0, reviews: []}); // reset the reviews array for all attractions
 
         res.status(200).send({message: "All users, reviews and comments deleted"})
     } catch(error) {

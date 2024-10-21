@@ -74,16 +74,20 @@ export default {
       }
     },
     signOut() {
-      localStorage.removeItem('user')
+      localStorage.removeItem('user') // clear local storage of the user
+
+      window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
+
       this.$router.push('/')
     },
     async deleteUser() {
       try {
-        if (confirm('Are you sure you want to delete your account?')) {
+        if (confirm('Are you sure you want to delete your account?')) { // confirmation pop up
           const response = await Api.delete(`/users/${this.username}`)
           if (response.status === 200) {
             localStorage.removeItem('user')
-            this.$router.push('/')
+            window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
+            this.$router.push('/') // send back to the home page
           }
         }
       } catch (error) {
