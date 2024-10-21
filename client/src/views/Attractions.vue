@@ -23,7 +23,7 @@
         </div>
       </div>
 
-      <!-- Modal for creating a new attraction (visible only for admin) -->
+      <!-- list attractions -->
       <div class="attractions-list row">
         <p v-if="attractions.length === 0">No attractions available.</p>
         <div

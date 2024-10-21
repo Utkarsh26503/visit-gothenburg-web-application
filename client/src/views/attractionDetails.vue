@@ -30,8 +30,8 @@
 
           <!-- Buttons for each review -->
           <div class="review-buttons">
-            <!-- Edit Button for each review -->
-            <button @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
+            <!-- Edit Button for users reviews -->
+            <button v-if="review.author.username === user.username" @click="openEditModal(review)" class="edit-button">✏️ Edit</button>
 
             <!-- Reply Button -->
             <button @click="openCommentModal(review._id)" class="reply-button">💬 Reply</button>
@@ -135,7 +135,8 @@ export default {
       currentReview: null, // To store the review currently being edited
       currentReviewId: null, // To store the review ID for which a comment is being added
       isAdmin: false, // To check if the user is an admin
-      showUpdateModal: false // Controls the visibility of the create modal
+      showUpdateModal: false, // Controls the visibility of the create modal
+      user: JSON.parse(localStorage.getItem('user'))
     }
   },
   methods: {
@@ -436,6 +437,7 @@ body {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   padding: 15px;
   margin-bottom: 20px;
+  word-wrap: break-word;
 }
 
 .review-stars {
@@ -495,6 +497,7 @@ body {
 .comment-item {
   padding: 10px 0;
   border-bottom: 1px solid #e0e0e0;
+  word-wrap: break-word;
 }
 
 .comment-author {

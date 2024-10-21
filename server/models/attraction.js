@@ -8,7 +8,7 @@ var attractionSchema = new Schema({
     location: { type: String, required: true, unique: true},
     description: { type: String, required: true, unique: true},
     avgRating: { type: Number, default: 0},
-    reviews: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Review' }] // Reference to reviews
+    reviews: [{ type: mongoose.Schema.Types.ObjectId, ref: 'review' }] // Reference to reviews
 });
 
 module.exports = mongoose.model('attraction', attractionSchema);
