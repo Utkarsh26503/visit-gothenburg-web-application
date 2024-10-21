@@ -16,11 +16,17 @@ router.post('/api/users', async(req,res) => {
             await admin.save();
         }
 
-        const user = new User(req.body);
-
-        await user.save();
-        res.status(201).send({message: 'user created', _id:user._id, username: user.username, email: user.email});
-        
+        const users = await User.findOne({ username: req.body.username});
+        const email = await User.findOne({email: req.body.email})
+        if (users) {
+            return res.status(400).send({ message:'Username already in use', error: error.message});
+        } else if (email) {
+            return res.status(409).send({ message: "That email is already in use", error: error.message});
+        } else {
+            const user = new User(req.body);
+            await user.save();
+            res.status(201).send({message: 'user created', _id:user._id, username: user.username, email: user.email});
+        }
     } catch(error){
         const users = await User.findOne({ username: req.body.username});
         const email = await User.findOne({email: req.body.email})
@@ -67,6 +73,10 @@ router.get('/api/users', async(req,res) =>{
 //Patch for password
 router.patch('/api/users/:username', async(req,res) => {
     try{
+        const users = await User.findOne({email: req.body.email})
+        if (users) {
+            return res.status(400).send({ message: "That email is already in use", error: error.message});
+        }
         const user = await User.findOneAndUpdate(req.params,{email: req.body.email,password: req.body.password});
         
         if(!user){

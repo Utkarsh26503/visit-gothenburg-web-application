@@ -50,6 +50,10 @@ export default {
           localStorage.setItem('user', JSON.stringify(userData))
           window.dispatchEvent(new CustomEvent('localStorageChange')) // send event to trigger a change in header text
           this.$router.push('/')
+        } if (response.status === 400) {
+          alert('That username is taken')
+        } else if (response.status === 409) {
+          alert('That email is already in use')
         }
       } catch (error) {
         if (error.response.status === 400) {

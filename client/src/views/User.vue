@@ -64,6 +64,8 @@ export default {
         if (response.status === 200) {
           localStorage.setItem('user', JSON.stringify({ username: this.username, email: this.email, password: this.password }))
           alert('information updated')
+        } else if (response.status === 400) {
+          alert('That email is already in use') // edit user controller to add verification
         }
       } catch (error) {
         if (error.response.status === 400) {

@@ -281,6 +281,7 @@ export default {
         review.comments.push(commentData)
         this.reviews = [...this.reviews]
       }
+      this.fetchComments(this.currentReviewId)
       this.closeCommentModal()
     },
     updateView() { // set the default values for the update modal
