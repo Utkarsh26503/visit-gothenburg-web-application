@@ -4,6 +4,7 @@ const User = require('../models/user');
 const Review = require('../models/review');
 const Comment = require('../models/comment');
 const Attraction = require('../models/attraction');
+const user = require('../models/user');
 
 
 // POST Create a user
@@ -22,9 +23,12 @@ router.post('/api/users', async(req,res) => {
         
     } catch(error){
         const users = await User.findOne({ username: req.body.username});
+        const email = await User.findOne({email: req.body.email})
         if (users) {
-            res.status(400).send({ message:'Username already in use', error: error.message});
-        } else {
+            return res.status(400).send({ message:'Username already in use', error: error.message});
+        } else if (email) {
+            return res.status(409).send({ message: "That email is already in use", error: error.message});
+        }else {
             res.status(500).send({ message: "Error creating user", error: error.message});
         }
     }
@@ -71,7 +75,12 @@ router.patch('/api/users/:username', async(req,res) => {
         res.status(200).send(user);
 
     }catch(error){
-        res.status(500).send({ message: "Error updating user", error: error.message});    
+        const users = await User.findOne({email: req.body.email})
+        if (users) {
+            res.status(400).send({ message: "That email is already in use", error: error.message});
+        } else {
+            res.status(500).send({ message: "Error updating user", error: error.message});    
+        }
     }
 });
 

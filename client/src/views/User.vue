@@ -65,7 +65,7 @@ export default {
         }
       } catch (error) {
         if (error.response.status === 400) {
-          alert('Email already in use') // edit user controller to add verification
+          alert('That email is already in use') // edit user controller to add verification
         } else {
           // Handle error
           console.error('Error editing user:', error)

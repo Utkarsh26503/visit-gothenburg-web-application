@@ -53,7 +53,9 @@ export default {
         }
       } catch (error) {
         if (error.response.status === 400) {
-          alert('Username already in use')
+          alert('That username is taken')
+        } else if (error.response.status === 409) {
+          alert('That email is already in use')
         } else {
           // Handle error
           console.error('Error adding user:', error)
