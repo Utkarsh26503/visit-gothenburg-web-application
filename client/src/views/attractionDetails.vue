@@ -47,7 +47,7 @@
             <h3>Comments:</h3>
             <div v-for="(comment, commentIndex) in review.comments" :key="commentIndex" class="comment-item">
               <div class="comment-header">
-                <p class="comment-author">{{ comment.author.username }}</p>
+                <p class="comment-author"> Author: {{ comment.author.username }}</p>
               </div>
               <p class="comment-text">{{ comment.reply }}</p>
             </div>
@@ -220,10 +220,7 @@ export default {
       const reviewIndex = this.reviews.findIndex(review => review._id === reviewId)
       if (reviewIndex !== -1) {
         const review = this.reviews[reviewIndex]
-        if (!review.showComments && (!review.comments || review.comments.length === 0)) {
-          // Fetch comments only if they're not already loaded and visible
-          this.fetchComments(reviewId)
-        }
+        this.fetchComments(reviewId)
         // Toggle the visibility of comments
         review.showComments = !review.showComments
         this.$set(this.reviews, reviewIndex, review) // Ensure reactivity
@@ -500,16 +497,11 @@ body {
   border-bottom: 1px solid #e0e0e0;
 }
 
-.comment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 .comment-author {
   font-weight: bold;
   color: #006aa7;
   font-size: 1.1em;
+  text-align: center;
 }
 
 .comment-text {
