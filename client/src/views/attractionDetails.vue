@@ -394,7 +394,7 @@ body {
   font-size: 1.2em;
 }
 
-.write-review-button {
+.write-review-button, .edit-attraction-button, .delete-attraction-button {
   margin-top: 20px;
   padding: 10px 20px;
   background-color: #60cbe4;
@@ -405,21 +405,24 @@ body {
   font-weight: bold;
   width: 275px;
   height: 60px;
-  font-size: 1.5em;
+  font-size: 1.36em;
+}
+.edit-attraction-button, .delete-attraction-button {
+  margin-top: 10px;
+  background-color: #006aa7;
+}
+.delete-attraction-button {
+  background-color: #b12f2f;
 }
 
-.delete-attraction-button {
-  margin-top: 20px;
-  padding: 10px 20px;
-  background-color: #b12f2f;
-  color: #f6f1e3;
-  border: none;
-  border-radius: 35px;
-  cursor: pointer;
-  font-weight: bold;
-  width: 275px;
-  height: 60px;
-  font-size: 1.3em;
+.delete-attraction-button:hover {
+  background-color: #8b1a1a;
+}
+.edit-attraction-button:hover {
+  background-color: #055380;
+}
+.edit-attraction-button:active, .write-review-button:active,.delete-attraction-button:active {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
 .write-review-button:hover {
@@ -531,20 +534,6 @@ body {
 .show-comments-button:hover {
   background-color: #cce5ff;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.edit-attraction-button {
-  margin-top: 10px;
-  padding: 10px 20px;
-  background-color: #65b12f;
-  color: #f6f1e3;
-  border: none;
-  border-radius: 35px;
-  cursor: pointer;
-  font-weight: bold;
-  width: 275px;
-  height: 60px;
-  font-size: 1.3em;
 }
 
 /* Responsive layout for smaller screens */
