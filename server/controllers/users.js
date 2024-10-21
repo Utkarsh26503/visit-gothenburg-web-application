@@ -96,24 +96,32 @@ router.delete('/api/users/:username', async(req,res) =>{
         await Review.deleteMany({ author: user._id });
 
         for (i=0; i < reviews.length; i++) { //for each review by the user
-            var attraction = await Attraction.findById(reviews[i].attractions);  //find the attraction its posted to
-            var index = attraction.reviews.indexOf(reviews[i]._id); //find its index number in the reviews array
+            let attraction = await Attraction.findById(reviews[i].attractions);  //find the attraction its posted to
+            let index = attraction.reviews.indexOf(reviews[i]._id); //find its index number in the reviews array
             attraction.reviews.splice(index,1); //remove the review from the array
 
             // Fetch all reviews of the attraction to recalculate avgRating
-            var attReviews = await Review.find({ attractions: reviews[i].attractions });
-            // Calculate the new average rating
-            var totalStars = attReviews.reduce((sum, r) => sum + r.stars, 0);
-            attraction.avgRating = (totalStars / attReviews.length).toFixed(1); // Update avgRating
+            const attReviews = await Review.find({ attractions: attraction._id });
+            
+            if(attReviews && attReviews.length) {
+                // Calculate the new average rating
+                let totalStars = attReviews.reduce((sum, r) => sum + r.stars, 0);
+                attraction.avgRating = (totalStars / attReviews.length).toFixed(1); // Update avgRating
+            } else {
+                attraction.avgRating = 0;
+            }
 
             await attraction.save() //update the attraction 
         }
 
         for (i=0; i < comments.length; i++) { //for each coment by the user
             var review = await Review.findById(comments[i].review); //find the review its responding to
-            var index = review.comments.indexOf(comments[i]._id); //find its index number in the comments array
-            review.comments.splice(index,1); //remove the comment from the array
-            await review.save();  //update the review
+
+            if (review){
+                var index = review.comments.indexOf(comments[i]._id); //find its index number in the comments array
+                review.comments.splice(index,1); //remove the comment from the array
+                await review.save();  //update the review
+            }
         }
 
         res.status(200).send({ message:"user successfully deleted along with their reviews and comments"});
